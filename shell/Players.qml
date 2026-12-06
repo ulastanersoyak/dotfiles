@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import Quickshell.Wayland
 
 // Which media player the bar and the media panel are talking to: the one
 // picked by hand, otherwise whichever is playing, otherwise the first.
@@ -47,6 +48,9 @@ Singleton {
     // while something is playing, and is one process for all bars.
     property var wave: []
     readonly property bool playing: current !== null && current.isPlaying
+    // Nothing to draw for while a fullscreen window (a game, a film) has focus.
+    readonly property bool hidden: ToplevelManager.activeToplevel !== null && ToplevelManager.activeToplevel.fullscreen
+    readonly property bool listening: playing && !hidden
 
     Process {
         id: cava
@@ -64,8 +68,8 @@ Singleton {
     }
     // Set by hand rather than bound: a process that ends on its own would
     // otherwise never be started again.
-    onPlayingChanged: cava.running = playing
-    Component.onCompleted: cava.running = playing
+    onListeningChanged: cava.running = listening
+    Component.onCompleted: cava.running = listening
 
     // "3:07" or "1:02:45".
     function clock(seconds) {

@@ -123,9 +123,14 @@ PanelWindow {
                         border.width: 1
                         border.color: card.selected ? Theme.bright : Theme.subtle
 
+                        // The window keeps its own shape inside the tile.
                         ScreencopyView {
-                            anchors.fill: parent
-                            anchors.margins: 1
+                            readonly property var size: (card.modelData.lastIpcObject || {}).size || [16, 10]
+                            readonly property real fit: Math.min((frame.width - 2) / Math.max(1, size[0]),
+                                                                 (frame.height - 2) / Math.max(1, size[1]))
+                            anchors.centerIn: parent
+                            width: Math.round(size[0] * fit)
+                            height: Math.round(size[1] * fit)
                             captureSource: win.open ? card.modelData.wayland : null
                             live: win.open
                             paintCursor: false

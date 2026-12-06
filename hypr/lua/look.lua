@@ -22,7 +22,7 @@ hl.config({
             inactive_border = c.rgba("subtle"),
         },
         resize_on_border = true,
-        allow_tearing = false,
+        allow_tearing = true,   -- only for windows marked `immediate` (games)
         layout = "dwindle",
     },
     decoration = {

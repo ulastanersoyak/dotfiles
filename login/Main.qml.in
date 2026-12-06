@@ -1,0 +1,216 @@
+import QtQuick 2.15
+
+// Rendered to Main.qml by `bin/merc build`; installed by `bin/merc login`.
+//
+// The login screen, laid out like the lock screen: the wallpaper, a clock,
+// and one cream input line. Under it the session to start (click, or F1, to
+// step through them) and at the bottom sleep / restart / shut down.
+// Text only, same font and colours as the bar.
+Rectangle {
+    id: root
+    width: 1920
+    height: 1080
+    color: "{{bg}}"
+
+    readonly property string face: "JetBrainsMono Nerd Font"
+    readonly property color bright: "{{bright}}"
+    readonly property color fg: "{{fg}}"
+    readonly property color muted: "{{muted}}"
+    readonly property color bg: "{{bg}}"
+    readonly property color red: "{{ansi.red}}"
+    readonly property color yellow: "{{ansi.yellow}}"
+
+    readonly property string user: userModel.lastUser || "{{user}}"
+    property int session: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+    property string error: ""
+    property bool busy: false
+
+    // Session names, collected through a delegate: the model's role numbers
+    // differ between SDDM versions, the role name does not.
+    property var sessions: []
+    Repeater {
+        model: sessionModel
+        Item {
+            Component.onCompleted: {
+                var a = root.sessions.slice();
+                a[index] = name;
+                root.sessions = a;
+            }
+        }
+    }
+
+    function nextSession() {
+        if (sessions.length > 0) session = (session + 1) % sessions.length;
+    }
+
+    function login() {
+        if (password.text === "" || busy) return;
+        busy = true;
+        error = "";
+        sddm.login(user, password.text, session);
+    }
+
+    Connections {
+        target: sddm
+        function onLoginFailed() {
+            root.busy = false;
+            root.error = "wrong password";
+            password.text = "";
+            password.forceActiveFocus();
+        }
+    }
+
+    // A word on a dark plate, so it reads on the pale parts of the image too.
+    component Plate: Rectangle {
+        id: plate
+        property alias text: word.text
+        property bool passive: false
+        signal clicked()
+
+        width: word.implicitWidth + 28
+        height: 30
+        radius: 2
+        color: root.bg
+
+        Text {
+            id: word
+            anchors.centerIn: parent
+            font.family: root.face
+            font.pixelSize: 14
+            color: plate.passive ? root.muted : over.containsMouse ? root.bright : root.fg
+        }
+        MouseArea {
+            id: over
+            anchors.fill: parent
+            hoverEnabled: !plate.passive
+            onClicked: if (!plate.passive) plate.clicked()
+        }
+    }
+
+    Image {
+        anchors.fill: parent
+        source: "merc.png"
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            var now = new Date();
+            clock.text = Qt.formatTime(now, "HH:mm");
+            date.text = Qt.formatDate(now, "dddd d MMMM").toLowerCase();
+        }
+    }
+
+    Column {
+        anchors.horizontalCenter: parent.horizontalCenter
+        // The dark upper part of the image, as on the lock screen.
+        y: parent.height / 2 - 390
+        spacing: 14
+
+        Text {
+            id: clock
+            anchors.horizontalCenter: parent.horizontalCenter
+            font.family: root.face
+            font.pixelSize: 96
+            color: root.bright
+        }
+        Text {
+            id: date
+            anchors.horizontalCenter: parent.horizontalCenter
+            font.family: root.face
+            font.pixelSize: 19
+            color: root.fg
+        }
+
+        Item { width: 1; height: 26 }
+
+        Plate {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.user
+            passive: true
+        }
+
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 300
+            height: 44
+            radius: 2
+            color: root.bg
+            border.width: 1
+            border.color: root.error !== "" ? root.red : root.busy ? root.yellow : root.bright
+
+            TextInput {
+                id: password
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                verticalAlignment: TextInput.AlignVCenter
+                horizontalAlignment: TextInput.AlignHCenter
+                echoMode: TextInput.Password
+                passwordCharacter: "•"
+                font.family: root.face
+                font.pixelSize: 16
+                font.letterSpacing: 4
+                color: root.bright
+                selectionColor: "{{slate}}"
+                clip: true
+                focus: true
+                enabled: !root.busy
+                onAccepted: root.login()
+                onTextChanged: if (text !== "") root.error = ""
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_F1) { root.nextSession(); event.accepted = true; }
+                }
+            }
+            Text {
+                anchors.centerIn: parent
+                visible: password.text === ""
+                font.family: root.face
+                font.pixelSize: 15
+                color: root.error !== "" ? root.red : root.muted
+                text: root.error !== "" ? root.error : "password"
+            }
+        }
+
+        // The session that will start.
+        Plate {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: (root.sessions[root.session] || "session").toLowerCase()
+                  + (root.sessions.length > 1 ? "   ›" : "")
+            onClicked: { root.nextSession(); password.forceActiveFocus(); }
+        }
+    }
+
+    Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 40
+        spacing: 12
+
+        Repeater {
+            model: [
+                { word: "sleep", can: sddm.canSuspend },
+                { word: "restart", can: sddm.canReboot },
+                { word: "shut down", can: sddm.canPowerOff }
+            ]
+
+            Plate {
+                required property var modelData
+                visible: modelData.can
+                text: modelData.word
+                onClicked: {
+                    if (modelData.word === "sleep") sddm.suspend();
+                    else if (modelData.word === "restart") sddm.reboot();
+                    else sddm.powerOff();
+                }
+            }
+        }
+    }
+
+    Component.onCompleted: password.forceActiveFocus()
+}

@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=merc
+Description=Login screen that matches the merc lock screen: wallpaper, clock, one input line
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+Theme-Id=merc
+Theme-API=2.0
+QtVersion=6

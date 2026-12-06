@@ -5,6 +5,7 @@
   merc test      build, then open the setup in a nested Hyprland window
   merc check     build, then ask Hyprland and foot to validate their configs
   merc session   print the command that adds the setup to the login screen
+  merc login     print the commands that theme the login screen (sddm)
   merc firefox   recolour Firefox through Pywalfox (--restore puts it back)
   merc apps      recolour Qt/KDE and GTK applications (--restore puts it back)
   merc discord   write the pywal-discord theme for BetterDiscord (--restore removes it)
@@ -15,7 +16,7 @@ without the suffix. Placeholders:
   {{bright}}       #F4EDC8      {{bright.hex}}   F4EDC8
   {{bright.rgb}}   244,237,200  {{ansi.red}}     colours from the [ansi] table
   {{look.terminal_opacity}}     values from the [look] table, unchanged
-  {{root}}         absolute path of this repository; {{home}} likewise
+  {{root}}         absolute path of this repository; {{home}}, {{user}} likewise
 """
 import os
 import pathlib
@@ -44,6 +45,8 @@ def lookup(colours, key):
         return str(ROOT)
     if key == "home":
         return str(Path.home())
+    if key == "user":
+        return Path.home().name
     fmt = None
     if key not in colours and "." in key:
         key, fmt = key.rsplit(".", 1)
@@ -167,6 +170,20 @@ def session():
     print(f"  sudo install -m 644 {entry} {target}\n")
     print("To remove it again:\n")
     print(f"  sudo rm {target}")
+    return 0
+
+
+def login():
+    theme = "/usr/share/sddm/themes/merc"
+    conf = "/etc/sddm.conf.d/90-merc.conf"
+    print("The login screen is one screen for every session, so this changes it")
+    print("for the other entries too. The current theme stays installed. Run:\n")
+    print(f"  sudo install -d {theme}")
+    print(f"  sudo install -m 644 {ROOT}/login/Main.qml {ROOT}/login/metadata.desktop "
+          f"{ROOT}/wallpaper/merc.png {theme}/")
+    print(f"  printf '[Theme]\\nCurrent=merc\\n' | sudo tee {conf}\n")
+    print("It shows at the next log out. To go back to the previous login screen:\n")
+    print(f"  sudo rm {conf}")
     return 0
 
 
@@ -311,7 +328,7 @@ def discord(restore):
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("build", "test", "check", "session", "firefox", "apps", "discord"):
+    if cmd not in ("build", "test", "check", "session", "login", "firefox", "apps", "discord"):
         print(__doc__.strip())
         return 1
     if not build():
@@ -322,6 +339,8 @@ def main():
         test()
     if cmd == "session":
         return session()
+    if cmd == "login":
+        return login()
     if cmd == "firefox":
         return firefox("--restore" in sys.argv[2:])
     if cmd == "discord":

@@ -46,3 +46,27 @@ hl.window_rule({
     float = true, size = "1100 640", center = true,
     workspace = "special:scratch",
 })
+
+-- Games: anything started by Steam, or that says it is a game. No
+-- animation, blur or rounded corners to pay for, no screen lock in the
+-- middle of a cutscene, and frames go straight to the screen when fullscreen.
+for name, match in pairs({
+    ["games-steam"] = { class = "^(steam_app_.*|gamescope)$" },
+    ["games-content"] = { content = "game" },
+}) do
+    hl.window_rule({
+        name = name,
+        match = match,
+        no_anim = true, no_blur = true, no_shadow = true,
+        idle_inhibit = "focus",
+        immediate = true,
+    })
+end
+
+-- Any fullscreen window (a film, a game without the hints above) keeps the
+-- screen awake while it is showing.
+hl.window_rule({
+    name = "fullscreen-stays-awake",
+    match = { fullscreen = true },
+    idle_inhibit = "fullscreen",
+})

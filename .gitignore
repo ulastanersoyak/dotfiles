@@ -7,6 +7,7 @@ nvim/colors/merc.lua
 lock/hyprlock.conf
 lock/hypridle.conf
 session/merc.desktop
+login/Main.qml
 firefox/colors.json
 apps/btop/themes/merc.theme
 apps/zathura/zathurarc

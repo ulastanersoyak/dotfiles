@@ -1,6 +1,5 @@
 # Rendered to zathurarc by `bin/merc build`.
-# Keeps the settings of the regular config and replaces only the colours.
-include {{home}}/.config/zathura/zathurarc
+# Complete on its own: the regular ~/.config/zathura config is not read.
 
 set default-bg              "{{bg}}"
 set default-fg              "{{fg}}"

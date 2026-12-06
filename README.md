@@ -3,6 +3,8 @@
 my fedora + hyprland setup. a window manager, a text-only bar, and one palette
 taken from the wallpaper that colours everything else.
 
+![the desktop: fastfetch, the file manager and neovim under the bar](screenshot.png)
+
 it lives in its own folder and runs as its own login session, so it does not
 touch `~/.config/hypr` or any other setup already on the machine.
 
@@ -13,6 +15,7 @@ touch `~/.config/hypr` or any other setup already on the machine.
 - `hypr/`: hyprland config (lua): keys, monitors, window rules, gpu choice
 - `shell/`: the bar, panels, launcher, window overview and notifications ([quickshell](https://quickshell.org))
 - `foot/`, `fish/`, `nvim/`, `lock/`: terminal, shell colours, neovim colourscheme, lock screen
+- `login/`: sddm login screen that matches the lock screen
 - `apps/`: zathura, btop, fastfetch, yazi and discord themes
 - `firefox/`, `share/`: pywalfox colours, kde colour scheme
 - `wallpaper/merc.png`: the wallpaper the palette comes from
@@ -32,6 +35,7 @@ cd ~/merc
 bin/merc build      # render the templates
 bin/merc test       # try it in a window inside the current session (alt instead of super)
 bin/merc session    # prints the command that adds it to the login screen
+bin/merc login      # prints the commands that theme the login screen itself (sddm)
 ```
 
 then pick `Hyprland (merc)` at the login screen.
