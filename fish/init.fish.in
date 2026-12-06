@@ -84,3 +84,39 @@ function gpumode --description 'GPU mode for the next login: intel or nvidia'
             test -r $file; and cat $file; or echo "not set yet (follows ~/.config/hypr/nvidia-mode)"
     end
 end
+
+# Everyday helpers. Each one only applies when its program is installed, and
+# anything ~/.config/fish already defines the same way is simply repeated.
+fish_add_path -g ~/.local/bin ~/.cargo/bin
+set -g fish_greeting ""
+set -q BROWSER; or set -gx BROWSER firefox
+
+if type -q eza
+    alias ls 'eza --icons --group-directories-first'
+    alias ll 'eza --icons --group-directories-first -la --git'
+    alias lt 'eza --icons --group-directories-first --tree --level=2'
+end
+if type -q zoxide; and not functions -q __zoxide_z
+    zoxide init --cmd cd fish | source
+end
+if type -q bat
+    alias cat 'bat --paging=never'
+    set -gx BAT_THEME ansi
+end
+
+abbr -a gs 'git status'
+abbr -a ga 'git add'
+abbr -a gc 'git commit -m'
+abbr -a gp 'git push'
+abbr -a ff fastfetch
+abbr -a upd 'sudo dnf upgrade --refresh'
+abbr -a ins 'sudo dnf install'
+alias c clear
+
+# NVIDIA card power state, read without waking the card (nvidia-smi would).
+function gpustat --description 'power state of the NVIDIA card'
+    for dev in /sys/bus/pci/devices/*
+        test (cat $dev/vendor 2>/dev/null) = 0x10de; and string match -q '0x03*' (cat $dev/class)
+        and echo (basename $dev) (cat $dev/power/runtime_status)
+    end
+end

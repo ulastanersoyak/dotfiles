@@ -14,24 +14,35 @@ touch `~/.config/hypr` or any other setup already on the machine.
 - `bin/merc`: renders the `*.in` templates from the palette, and the commands below
 - `hypr/`: hyprland config (lua): keys, monitors, window rules, gpu choice
 - `shell/`: the bar, panels, launcher, window overview and notifications ([quickshell](https://quickshell.org))
-- `foot/`, `fish/`, `nvim/`, `lock/`: terminal, shell colours, neovim colourscheme, lock screen
+- `foot/`, `fish/`, `lock/`: terminal, shell prompt, colours and helpers, lock screen
+- `nvim/`: the whole neovim config; `~/.config/nvim` is a link to it
 - `login/`: sddm login screen that matches the lock screen
 - `apps/`: zathura, btop, fastfetch, yazi and discord themes
 - `firefox/`, `share/`: pywalfox colours, kde colour scheme
 - `wallpaper/merc.png`: the wallpaper the palette comes from
+- `install.sh`: sets all of it up on a fresh fedora install
 
-## needs
+## install
 
-hyprland 0.57+, quickshell, foot, fish, hyprlock, hypridle, a nerd font,
-`playerctl`, `cava`, `grim`, `slurp`, `wl-clipboard`, `brightnessctl`, `jq`,
-networkmanager, pipewire. optional: yazi, zathura, btop, fastfetch, pywalfox,
-betterdiscord.
-
-## usage
+on a fresh fedora install:
 
 ```sh
+sudo dnf install -y git
 git clone git@github.com:ulastanersoyak/dotfiles.git ~/merc
-cd ~/merc
+~/merc/install.sh            # add --login to also make sddm the login screen, themed
+```
+
+it enables the two copr repositories hyprland and quickshell come from,
+installs the packages, the nerd font, the cursor theme and yazi, links
+`~/.config/nvim` to `nvim/`, installs neovim's plugins and language servers,
+and adds the login entry. it can be run again, and a config that is in the
+way is moved aside to `<name>.before-merc` and never overwritten.
+`--no-dev` leaves out the compilers, rust and the neovim part. the nvidia
+driver is not installed by it.
+
+by hand, or to try it without installing anything:
+
+```sh
 bin/merc build      # render the templates
 bin/merc test       # try it in a window inside the current session (alt instead of super)
 bin/merc session    # prints the command that adds it to the login screen
@@ -66,6 +77,24 @@ to change a colour, edit `palette.toml` and run `bin/merc build`.
 | super + n | notifications |
 | super + l | lock |
 | super + slash | the full list |
+
+## neovim
+
+lazy.nvim config with language servers, formatting on save and treesitter
+for c, c++, rust, python, bash, cmake, make and bitbake, plus lua for the
+config itself.
+
+| keys | does |
+| --- | --- |
+| space m m | build the project (cargo, cmake or make), errors in the quickfix list |
+| ]q / [q | next / previous error |
+| gd / grr / grn / gra | definition / references / rename / code action |
+| space f | format |
+| space s f / space s g | find files / grep |
+| - | file manager (oil) |
+
+cmake projects get `build/compile_commands.json` on the first build, which
+is what clangd reads; `:CompileDb` records one for plain makefile projects.
 
 ## bar
 
