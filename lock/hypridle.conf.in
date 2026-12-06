@@ -1,0 +1,25 @@
+# Rendered to hypridle.conf by `bin/merc build`.
+# 4 min: dim.  5 min: lock.  5.5 min: screens off.  No automatic suspend.
+
+general {
+    lock_cmd = pidof hyprlock || hyprlock -c {{root}}/lock/hyprlock.conf
+    before_sleep_cmd = loginctl lock-session
+    after_sleep_cmd = hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "on" }))'
+}
+
+listener {
+    timeout = 240
+    on-timeout = brightnessctl -s set 10%
+    on-resume = brightnessctl -r
+}
+
+listener {
+    timeout = 300
+    on-timeout = loginctl lock-session
+}
+
+listener {
+    timeout = 330
+    on-timeout = hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "off" }))'
+    on-resume = hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = "on" }))'
+}

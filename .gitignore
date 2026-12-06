@@ -1,0 +1,18 @@
+# rendered from *.in by bin/merc build
+foot/foot.ini
+hypr/lua/colors.lua
+shell/Theme.qml
+fish/init.fish
+nvim/colors/merc.lua
+lock/hyprlock.conf
+lock/hypridle.conf
+session/merc.desktop
+firefox/colors.json
+apps/btop/themes/merc.theme
+apps/zathura/zathurarc
+share/color-schemes/Merc.colors
+apps/yazi/theme.toml
+apps/discord/merc.theme.css
+apps/discord/wal-colors.css
+hypr/gpu/
+bin/rice-session

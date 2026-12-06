@@ -1,0 +1,52 @@
+# Rendered to foot.ini by `bin/merc build`. Edit this file, not foot.ini.
+
+[main]
+shell=/usr/bin/fish -C "source {{root}}/fish/init.fish"
+font=JetBrainsMono Nerd Font:size=13
+pad=18x14 center
+selection-target=clipboard
+
+[cursor]
+style=beam
+beam-thickness=1.5
+blink=no
+
+[csd]
+preferred=none
+
+[scrollback]
+lines=10000
+indicator-position=none
+
+[mouse]
+hide-when-typing=yes
+
+# foot only reads this section when the desktop reports a dark colour scheme
+# (gsettings org.gnome.desktop.interface color-scheme = prefer-dark).
+[colors-dark]
+# Set in palette.toml ([look] terminal_opacity).
+alpha={{look.terminal_opacity}}
+foreground={{fg.hex}}
+background={{bg.hex}}
+cursor={{bg.hex}} {{bright.hex}}
+selection-foreground={{bright.hex}}
+selection-background={{slate.hex}}
+urls={{ansi.blue.hex}}
+
+regular0={{ansi.black.hex}}
+regular1={{ansi.red.hex}}
+regular2={{ansi.green.hex}}
+regular3={{ansi.yellow.hex}}
+regular4={{ansi.blue.hex}}
+regular5={{ansi.magenta.hex}}
+regular6={{ansi.cyan.hex}}
+regular7={{ansi.white.hex}}
+
+bright0={{ansi.bright_black.hex}}
+bright1={{ansi.bright_red.hex}}
+bright2={{ansi.bright_green.hex}}
+bright3={{ansi.bright_yellow.hex}}
+bright4={{ansi.bright_blue.hex}}
+bright5={{ansi.bright_magenta.hex}}
+bright6={{ansi.bright_cyan.hex}}
+bright7={{ansi.bright_white.hex}}

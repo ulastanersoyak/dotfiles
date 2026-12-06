@@ -1,0 +1,34 @@
+# Rendered to zathurarc by `bin/merc build`.
+# Keeps the settings of the regular config and replaces only the colours.
+include {{home}}/.config/zathura/zathurarc
+
+set default-bg              "{{bg}}"
+set default-fg              "{{fg}}"
+set statusbar-bg            "{{bg_alt}}"
+set statusbar-fg            "{{muted}}"
+set inputbar-bg             "{{bg_alt}}"
+set inputbar-fg             "{{bright}}"
+set notification-bg         "{{bg_alt}}"
+set notification-fg         "{{fg}}"
+set notification-error-bg   "{{bg_alt}}"
+set notification-error-fg   "{{ansi.red}}"
+set notification-warning-bg "{{bg_alt}}"
+set notification-warning-fg "{{ansi.yellow}}"
+set completion-bg           "{{bg_alt}}"
+set completion-fg           "{{fg}}"
+set completion-group-bg     "{{bg_alt}}"
+set completion-group-fg     "{{muted}}"
+set completion-highlight-bg "{{slate}}"
+set completion-highlight-fg "{{bright}}"
+set index-bg                "{{bg}}"
+set index-fg                "{{fg}}"
+set index-active-bg         "{{slate}}"
+set index-active-fg         "{{bright}}"
+set highlight-color         "rgba({{ansi.yellow.rgb}},0.4)"
+set highlight-active-color  "rgba({{bright.rgb}},0.6)"
+
+# Pages in the palette: ink paper, cream text. Toggle with Ctrl+r.
+set recolor                 "true"
+set recolor-keephue         "true"
+set recolor-lightcolor      "{{bg}}"
+set recolor-darkcolor       "{{fg}}"

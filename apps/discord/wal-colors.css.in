@@ -1,0 +1,26 @@
+/* The colour block pywal-discord expects (normally ~/.cache/wal/colors.css),
+   filled from palette.toml instead. Its theme uses color1 as the accent
+   and color2 as the second one, so those are the slate blue and taupe of
+   the painting, not ANSI red and green. */
+:root {
+    --background: {{bg}};
+    --foreground: {{fg}};
+    --cursor: {{bright}};
+
+    --color0: {{bg_alt}};
+    --color1: {{ansi.blue}};
+    --color2: {{taupe}};
+    --color3: {{ansi.yellow}};
+    --color4: {{slate}};
+    --color5: {{ansi.magenta}};
+    --color6: {{ansi.cyan}};
+    --color7: {{fg}};
+    --color8: {{muted}};
+    --color9: {{ansi.bright_blue}};
+    --color10: {{taupe}};
+    --color11: {{ansi.bright_yellow}};
+    --color12: {{ansi.bright_blue}};
+    --color13: {{ansi.bright_magenta}};
+    --color14: {{ansi.bright_cyan}};
+    --color15: {{bright}};
+}

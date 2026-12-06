@@ -1,0 +1,94 @@
+# Rendered to theme.toml by `bin/merc build`.
+# yazi reads this directory through YAZI_CONFIG_HOME (hypr/lua/env.lua).
+
+[mgr]
+cwd             = { fg = "{{bright}}", bold = true }
+hovered         = { fg = "{{bright}}", bg = "{{slate}}" }
+preview_hovered = { fg = "{{bright}}", bg = "{{surface}}" }
+find_keyword    = { fg = "{{ansi.yellow}}", bold = true }
+find_position   = { fg = "{{muted}}" }
+marker_selected = { fg = "{{bright}}", bg = "{{bright}}" }
+marker_copied   = { fg = "{{ansi.green}}", bg = "{{ansi.green}}" }
+marker_cut      = { fg = "{{ansi.red}}", bg = "{{ansi.red}}" }
+marker_marked   = { fg = "{{ansi.blue}}", bg = "{{ansi.blue}}" }
+count_selected  = { fg = "{{bg}}", bg = "{{bright}}" }
+count_copied    = { fg = "{{bg}}", bg = "{{ansi.green}}" }
+count_cut       = { fg = "{{bg}}", bg = "{{ansi.red}}" }
+border_symbol   = "│"
+border_style    = { fg = "{{subtle}}" }
+
+[mode]
+normal_main = { fg = "{{bg}}", bg = "{{bright}}", bold = true }
+normal_alt  = { fg = "{{fg}}", bg = "{{surface}}" }
+select_main = { fg = "{{bg}}", bg = "{{ansi.blue}}", bold = true }
+select_alt  = { fg = "{{fg}}", bg = "{{surface}}" }
+unset_main  = { fg = "{{bg}}", bg = "{{ansi.red}}", bold = true }
+unset_alt   = { fg = "{{fg}}", bg = "{{surface}}" }
+
+[status]
+overall   = { fg = "{{fg}}" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+perm_type  = { fg = "{{ansi.blue}}" }
+perm_read  = { fg = "{{fg}}" }
+perm_write = { fg = "{{taupe}}" }
+perm_exec  = { fg = "{{ansi.green}}" }
+perm_sep   = { fg = "{{subtle}}" }
+progress_label  = { fg = "{{bright}}", bold = true }
+progress_normal = { fg = "{{ansi.blue}}", bg = "{{surface}}" }
+progress_error  = { fg = "{{ansi.red}}", bg = "{{surface}}" }
+
+[which]
+mask            = { bg = "{{bg_alt}}" }
+cand            = { fg = "{{bright}}" }
+rest            = { fg = "{{muted}}" }
+desc            = { fg = "{{fg}}" }
+separator_style = { fg = "{{subtle}}" }
+
+[input]
+border   = { fg = "{{bright}}" }
+selected = { bg = "{{slate}}" }
+
+[pick]
+border   = { fg = "{{bright}}" }
+active   = { fg = "{{bright}}", bold = true }
+inactive = { fg = "{{fg}}" }
+
+[confirm]
+border = { fg = "{{bright}}" }
+
+[notify]
+title_info  = { fg = "{{ansi.green}}" }
+title_warn  = { fg = "{{ansi.yellow}}" }
+title_error = { fg = "{{ansi.red}}" }
+
+# Names: two tones, like the wallpaper. Folders are cream and bold, files
+# the dimmer body-text cream; only programs and broken links get a colour.
+[filetype]
+rules = [
+    { url = "*", is = "orphan", fg = "{{ansi.red}}" },
+    { url = "*", is = "exec", fg = "{{ansi.green}}" },
+    { url = "*/", fg = "{{bright}}", bold = true },
+    { url = "*", fg = "{{fg}}" },
+]
+
+# The row under the cursor: a cream bar with ink text.
+[indicator]
+parent  = { fg = "{{bright}}", bg = "{{slate}}" }
+current = { fg = "{{bg}}", bg = "{{bright}}" }
+preview = { fg = "{{bright}}", bg = "{{slate}}" }
+
+# Icons: the stock set gives every file type its own bright colour. Here
+# there are three shapes, all in quiet palette tones.
+[icon]
+globs = []
+dirs  = []
+files = []
+exts  = []
+conds = [
+    { if = "orphan", text = "", fg = "{{ansi.red}}" },
+    { if = "link",   text = "", fg = "{{ansi.cyan}}" },
+    { if = "dir",    text = "", fg = "{{taupe}}" },
+    { if = "exec",   text = "", fg = "{{ansi.green}}" },
+    { if = "!dir",   text = "", fg = "{{muted}}" },
+]

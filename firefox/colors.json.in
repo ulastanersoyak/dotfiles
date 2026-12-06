@@ -1,0 +1,27 @@
+{
+    "wallpaper": "{{root}}/wallpaper/merc.png",
+    "alpha": "100",
+    "special": {
+        "background": "{{bg}}",
+        "foreground": "{{fg}}",
+        "cursor": "{{bright}}"
+    },
+    "colors": {
+        "color0": "{{bg}}",
+        "color1": "{{ansi.red}}",
+        "color2": "{{ansi.green}}",
+        "color3": "{{ansi.yellow}}",
+        "color4": "{{ansi.blue}}",
+        "color5": "{{ansi.magenta}}",
+        "color6": "{{ansi.cyan}}",
+        "color7": "{{fg}}",
+        "color8": "{{muted}}",
+        "color9": "{{ansi.bright_red}}",
+        "color10": "{{ansi.bright_green}}",
+        "color11": "{{ansi.bright_yellow}}",
+        "color12": "{{ansi.bright_blue}}",
+        "color13": "{{ansi.bright_magenta}}",
+        "color14": "{{ansi.bright_cyan}}",
+        "color15": "{{bright}}"
+    }
+}

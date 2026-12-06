@@ -1,0 +1,20 @@
+-- Rendered to colors.lua by `bin/merc build`. Edit palette.toml instead.
+local c = {
+    bg      = "{{bg.hex}}",
+    bg_alt  = "{{bg_alt.hex}}",
+    surface = "{{surface.hex}}",
+    slate   = "{{slate.hex}}",
+    subtle  = "{{subtle.hex}}",
+    muted   = "{{muted.hex}}",
+    taupe   = "{{taupe.hex}}",
+    olive   = "{{olive.hex}}",
+    fg      = "{{fg.hex}}",
+    bright  = "{{bright.hex}}",
+}
+
+-- "rgba(F4EDC8ff)"; alpha is two hex digits, default opaque.
+function c.rgba(name, alpha)
+    return "rgba(" .. c[name] .. (alpha or "ff") .. ")"
+end
+
+return c

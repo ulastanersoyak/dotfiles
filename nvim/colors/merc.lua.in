@@ -1,0 +1,202 @@
+-- Rendered to merc.lua by `bin/merc build`. Edit palette.toml for colours.
+--
+-- A small scheme: cream text and colour only where it carries meaning.
+-- The editing area has no background, so the terminal (and through it the
+-- wallpaper) shows; floating windows and menus stay solid to remain readable. Keywords are slate blue, strings taupe, constants sage, comments
+-- grey; everything else is plain text.
+
+vim.cmd("highlight clear")
+if vim.fn.exists("syntax_on") == 1 then vim.cmd("syntax reset") end
+vim.o.background = "dark"
+vim.o.termguicolors = true
+vim.g.colors_name = "merc"
+
+local c = {
+    bg = "{{bg}}", bg_alt = "{{bg_alt}}", surface = "{{surface}}",
+    slate = "{{slate}}", subtle = "{{subtle}}", muted = "{{muted}}",
+    taupe = "{{taupe}}", olive = "{{olive}}", fg = "{{fg}}", bright = "{{bright}}",
+    red = "{{ansi.red}}", green = "{{ansi.green}}", yellow = "{{ansi.yellow}}",
+    blue = "{{ansi.blue}}", magenta = "{{ansi.magenta}}", cyan = "{{ansi.cyan}}",
+    string = "{{ansi.bright_magenta}}",
+}
+
+local groups = {
+    -- Editor
+    Normal       = { fg = c.fg },
+    NormalNC     = { fg = c.fg },
+    NormalFloat  = { fg = c.fg, bg = c.bg_alt },
+    FloatBorder  = { fg = c.subtle, bg = c.bg_alt },
+    FloatTitle   = { fg = c.bright, bg = c.bg_alt, bold = true },
+    Cursor       = { fg = c.bg, bg = c.bright },
+    CursorLine   = { bg = c.surface },
+    CursorColumn = { bg = c.bg_alt },
+    ColorColumn  = { bg = c.bg_alt },
+    LineNr       = { fg = c.subtle },
+    CursorLineNr = { fg = c.bright, bold = true },
+    SignColumn   = {},
+    FoldColumn   = { fg = c.subtle },
+    Folded       = { fg = c.muted, bg = c.bg_alt },
+    WinSeparator = { fg = c.subtle },
+    EndOfBuffer  = { fg = c.subtle },
+    NonText      = { fg = c.subtle },
+    Whitespace   = { fg = c.surface },
+    SpecialKey   = { fg = c.subtle },
+    Conceal      = { fg = c.muted },
+    Directory    = { fg = c.blue },
+    Title        = { fg = c.bright, bold = true },
+    MatchParen   = { fg = c.bright, bg = c.slate, bold = true },
+
+    Visual       = { bg = c.slate },
+    Search       = { fg = c.bright, bg = c.slate },
+    CurSearch    = { fg = c.bg, bg = c.bright },
+    IncSearch    = { fg = c.bg, bg = c.bright },
+    Substitute   = { fg = c.bg, bg = c.yellow },
+
+    StatusLine   = { fg = c.fg, bg = c.bg_alt },
+    StatusLineNC = { fg = c.muted, bg = c.bg_alt },
+    TabLine      = { fg = c.muted, bg = c.bg_alt },
+    TabLineSel   = { fg = c.bright, bold = true },
+    TabLineFill  = { bg = c.bg_alt },
+    WinBar       = { fg = c.fg },
+    WinBarNC     = { fg = c.muted },
+
+    Pmenu        = { fg = c.fg, bg = c.bg_alt },
+    PmenuSel     = { fg = c.bright, bg = c.slate },
+    PmenuSbar    = { bg = c.bg_alt },
+    PmenuThumb   = { bg = c.subtle },
+    WildMenu     = { fg = c.bright, bg = c.slate },
+
+    ModeMsg      = { fg = c.fg },
+    MoreMsg      = { fg = c.green },
+    Question     = { fg = c.green },
+    ErrorMsg     = { fg = c.red },
+    WarningMsg   = { fg = c.yellow },
+
+    -- Syntax
+    Comment      = { fg = c.muted, italic = true },
+    Constant     = { fg = c.green },
+    String       = { fg = c.string },
+    Character    = { fg = c.string },
+    Number       = { fg = c.green },
+    Boolean      = { fg = c.green },
+    Float        = { fg = c.green },
+    Identifier   = { fg = c.fg },
+    Function     = { fg = c.bright },
+    Statement    = { fg = c.blue },
+    Conditional  = { fg = c.blue },
+    Repeat       = { fg = c.blue },
+    Label        = { fg = c.blue },
+    Operator     = { fg = c.fg },
+    Keyword      = { fg = c.blue },
+    Exception    = { fg = c.blue },
+    PreProc      = { fg = c.magenta },
+    Include      = { fg = c.magenta },
+    Define       = { fg = c.magenta },
+    Macro        = { fg = c.magenta },
+    Type         = { fg = c.cyan },
+    StorageClass = { fg = c.blue },
+    Structure    = { fg = c.cyan },
+    Typedef      = { fg = c.cyan },
+    Special      = { fg = c.taupe },
+    SpecialChar  = { fg = c.taupe },
+    Delimiter    = { fg = c.muted },
+    Underlined   = { underline = true },
+    Todo         = { fg = c.bg, bg = c.yellow, bold = true },
+    Error        = { fg = c.red },
+
+    -- Diff and version control
+    Added        = { fg = c.green },
+    Changed      = { fg = c.yellow },
+    Removed      = { fg = c.red },
+    DiffAdd      = { bg = "#1B2119" },
+    DiffChange   = { bg = "#1C1D27" },
+    DiffDelete   = { fg = c.red, bg = "#241819" },
+    DiffText     = { bg = c.slate },
+    GitSignsAdd    = { fg = c.green },
+    GitSignsChange = { fg = c.yellow },
+    GitSignsDelete = { fg = c.red },
+
+    -- Diagnostics
+    DiagnosticError = { fg = c.red },
+    DiagnosticWarn  = { fg = c.yellow },
+    DiagnosticInfo  = { fg = c.blue },
+    DiagnosticHint  = { fg = c.cyan },
+    DiagnosticOk    = { fg = c.green },
+    DiagnosticUnderlineError = { undercurl = true, sp = c.red },
+    DiagnosticUnderlineWarn  = { undercurl = true, sp = c.yellow },
+    DiagnosticUnderlineInfo  = { undercurl = true, sp = c.blue },
+    DiagnosticUnderlineHint  = { undercurl = true, sp = c.cyan },
+    DiagnosticUnnecessary    = { fg = c.muted },
+    LspReferenceText  = { bg = c.surface },
+    LspReferenceRead  = { bg = c.surface },
+    LspReferenceWrite = { bg = c.surface },
+    LspInlayHint      = { fg = c.subtle, italic = true },
+    LspSignatureActiveParameter = { fg = c.bright, bold = true },
+
+    -- Treesitter, where the default links are not what we want
+    ["@variable"]            = { fg = c.fg },
+    ["@variable.builtin"]    = { fg = c.taupe },
+    ["@variable.parameter"]  = { fg = c.fg },
+    ["@variable.member"]     = { fg = c.fg },
+    ["@property"]            = { fg = c.fg },
+    ["@constant.builtin"]    = { fg = c.green },
+    ["@function.builtin"]    = { fg = c.bright },
+    ["@constructor"]         = { fg = c.cyan },
+    ["@type.builtin"]        = { fg = c.cyan },
+    ["@module"]              = { fg = c.fg },
+    ["@punctuation"]         = { fg = c.muted },
+    ["@punctuation.bracket"] = { fg = c.muted },
+    ["@punctuation.delimiter"] = { fg = c.muted },
+    ["@tag"]                 = { fg = c.blue },
+    ["@tag.attribute"]       = { fg = c.cyan },
+    ["@tag.delimiter"]       = { fg = c.muted },
+    ["@string.escape"]       = { fg = c.taupe },
+    ["@comment.todo"]        = { fg = c.bg, bg = c.yellow, bold = true },
+    ["@comment.note"]        = { fg = c.bg, bg = c.blue, bold = true },
+    ["@comment.warning"]     = { fg = c.bg, bg = c.yellow, bold = true },
+    ["@comment.error"]       = { fg = c.bg, bg = c.red, bold = true },
+    ["@markup.heading"]      = { fg = c.bright, bold = true },
+    ["@markup.strong"]       = { fg = c.bright, bold = true },
+    ["@markup.italic"]       = { italic = true },
+    ["@markup.link"]         = { fg = c.blue, underline = true },
+    ["@markup.link.url"]     = { fg = c.blue, underline = true },
+    ["@markup.raw"]          = { fg = c.string },
+    ["@markup.list"]         = { fg = c.muted },
+    ["@markup.quote"]        = { fg = c.muted, italic = true },
+
+    -- Plugins in the existing config
+    TelescopeBorder        = { fg = c.subtle },
+    TelescopeTitle         = { fg = c.bright, bold = true },
+    TelescopePromptPrefix  = { fg = c.muted },
+    TelescopeSelection     = { fg = c.bright, bg = c.slate },
+    TelescopeMatching      = { fg = c.yellow, bold = true },
+    BlinkCmpMenu           = { fg = c.fg, bg = c.bg_alt },
+    BlinkCmpMenuBorder     = { fg = c.subtle, bg = c.bg_alt },
+    BlinkCmpMenuSelection  = { fg = c.bright, bg = c.slate },
+    BlinkCmpLabelMatch     = { fg = c.yellow, bold = true },
+    BlinkCmpKind           = { fg = c.muted },
+    BlinkCmpDoc            = { fg = c.fg, bg = c.bg_alt },
+    BlinkCmpDocBorder      = { fg = c.subtle, bg = c.bg_alt },
+    WhichKey               = { fg = c.bright },
+    WhichKeyDesc           = { fg = c.fg },
+    WhichKeyGroup          = { fg = c.blue },
+    WhichKeySeparator      = { fg = c.subtle },
+    FidgetTitle            = { fg = c.bright },
+    FidgetTask             = { fg = c.muted },
+    TodoBgTODO             = { fg = c.bg, bg = c.yellow, bold = true },
+}
+
+for name, spec in pairs(groups) do
+    vim.api.nvim_set_hl(0, name, spec)
+end
+
+-- Colours for :terminal buffers match the real terminal.
+local ansi = {
+    "{{ansi.black}}", "{{ansi.red}}", "{{ansi.green}}", "{{ansi.yellow}}",
+    "{{ansi.blue}}", "{{ansi.magenta}}", "{{ansi.cyan}}", "{{ansi.white}}",
+    "{{ansi.bright_black}}", "{{ansi.bright_red}}", "{{ansi.bright_green}}", "{{ansi.bright_yellow}}",
+    "{{ansi.bright_blue}}", "{{ansi.bright_magenta}}", "{{ansi.bright_cyan}}", "{{ansi.bright_white}}",
+}
+for i, colour in ipairs(ansi) do
+    vim.g["terminal_color_" .. (i - 1)] = colour
+end

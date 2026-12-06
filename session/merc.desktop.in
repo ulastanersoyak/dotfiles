@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland (merc)
+Comment=Hyprland with the merc setup from {{root}}
+Exec={{root}}/bin/merc-session
+Type=Application
+DesktopNames=Hyprland

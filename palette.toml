@@ -1,0 +1,42 @@
+# The single source of colour for the whole setup.
+# Edit a value, run `bin/merc build`, and every *.in template is re-rendered.
+#
+# ui.* (except bg_alt, surface, olive) is sampled from wallpaper/merc.png.
+# ansi.* is derived: the image has no red/green/yellow, so these are
+# desaturated to sit next to the ink and cream.
+
+[ui]
+bg      = "#0E0D12"  # ink black, slightly violet
+bg_alt  = "#16151C"  # one step up: bar popups, inactive tabs
+surface = "#1F1F28"  # two steps up: menus, hovered rows
+slate   = "#313A47"  # selection, visual mode
+subtle  = "#433F3D"  # inactive borders, separators
+muted   = "#635D60"  # comments, secondary text
+taupe   = "#877770"  # strings, tertiary accents
+olive   = "#5E6B4A"  # constants, small highlights
+fg      = "#D5D4B7"  # body text
+bright  = "#F4EDC8"  # the cream: accent, focus, cursor
+
+[ansi]
+black   = "#16151C"
+red     = "#B5786E"
+green   = "#8A9A6E"
+yellow  = "#D9C58A"
+blue    = "#7186A8"
+magenta = "#A58CA0"
+cyan    = "#8FA9A3"
+white   = "#D5D4B7"
+
+bright_black   = "#635D60"
+bright_red     = "#C98F85"
+bright_green   = "#A2B187"
+bright_yellow  = "#E8D9A4"
+bright_blue    = "#8DA0BF"
+bright_magenta = "#BBA4B6"
+bright_cyan    = "#A9C0BA"
+bright_white   = "#F4EDC8"
+
+[look]
+# 1.0 is opaque. Applies to the terminal; Neovim has no background of its
+# own and shows the terminal's.
+terminal_opacity = 0.85

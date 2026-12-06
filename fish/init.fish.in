@@ -1,0 +1,86 @@
+# Rendered to init.fish by `bin/merc build`.
+#
+# Sourced by this setup's terminal (foot.ini: fish -C "source .../init.fish")
+# after ~/.config/fish has loaded, so it only overrides what it names and
+# only in terminals opened from this setup. The regular fish config is not
+# modified.
+
+# Colours are the terminal's own 16, so they follow palette.toml through foot.
+set -g fish_color_normal normal
+set -g fish_color_command brwhite --bold
+set -g fish_color_keyword blue
+set -g fish_color_param white
+set -g fish_color_option white
+set -g fish_color_quote yellow
+set -g fish_color_redirection magenta
+set -g fish_color_end magenta
+set -g fish_color_operator cyan
+set -g fish_color_escape cyan
+set -g fish_color_comment brblack
+set -g fish_color_error red
+set -g fish_color_autosuggestion brblack
+set -g fish_color_valid_path --underline
+set -g fish_color_selection --background={{slate.hex}}
+set -g fish_color_search_match --background={{slate.hex}}
+set -g fish_pager_color_prefix brwhite --bold
+set -g fish_pager_color_completion white
+set -g fish_pager_color_description brblack
+set -g fish_pager_color_progress brblack
+set -g fish_pager_color_selected_background --background={{slate.hex}}
+
+# directory  branch*  ›
+function fish_prompt
+    set -l last_status $status
+
+    set -l cwd (prompt_pwd -d 2)
+    set_color brwhite --bold
+    echo -n $cwd
+    set_color normal
+
+    set -l branch (command git symbolic-ref --short HEAD 2>/dev/null; or command git rev-parse --short HEAD 2>/dev/null)
+    if test -n "$branch"
+        set_color brblack
+        echo -n '  '(string sub -l 24 -- $branch)
+        command git diff-index --quiet HEAD -- 2>/dev/null; or echo -n '*'
+        set_color normal
+    end
+
+    set -l running (count (jobs -p))
+    if test $running -gt 0
+        set_color brblack
+        echo -n "  &$running"
+        set_color normal
+    end
+
+    if test $last_status -ne 0
+        set_color red
+    else
+        set_color brblack
+    end
+    echo -n '  › '
+    set_color normal
+end
+
+function fish_right_prompt
+end
+
+# Neovim with this setup's colourscheme on top of the existing config.
+# Both -c commands run after init.lua: lazy.nvim resets the runtime path
+# while loading, so the path has to be added afterwards, and the scheme then
+# replaces whatever the config picked.
+function nvim --wraps nvim
+    command nvim -c "set rtp^={{root}}/nvim" -c "colorscheme merc" $argv
+end
+
+# GPU mode for the next login; the same choice as the bar's gpu panel.
+function gpumode --description 'GPU mode for the next login: intel or nvidia'
+    set -l file (set -q XDG_STATE_HOME; and echo $XDG_STATE_HOME; or echo ~/.local/state)/merc/gpu-mode
+    switch "$argv[1]"
+        case intel nvidia
+            mkdir -p (dirname $file)
+            echo $argv[1] >$file
+            echo "$argv[1] from the next login (a login on battery always uses intel only)"
+        case '*'
+            test -r $file; and cat $file; or echo "not set yet (follows ~/.config/hypr/nvidia-mode)"
+    end
+end

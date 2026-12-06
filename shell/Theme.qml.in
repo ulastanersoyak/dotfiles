@@ -1,0 +1,38 @@
+// Rendered to Theme.qml by `bin/merc build`. Edit palette.toml for colours.
+pragma Singleton
+
+import QtQuick
+import Quickshell
+
+Singleton {
+    readonly property color bg:      "{{bg}}"
+    readonly property color bgAlt:   "{{bg_alt}}"
+    readonly property color surface: "{{surface}}"
+    readonly property color slate:   "{{slate}}"
+    readonly property color subtle:  "{{subtle}}"
+    readonly property color muted:   "{{muted}}"
+    readonly property color taupe:   "{{taupe}}"
+    readonly property color olive:   "{{olive}}"
+    readonly property color fg:      "{{fg}}"
+    readonly property color bright:  "{{bright}}"
+    readonly property color red:     "{{ansi.red}}"
+    readonly property color green:   "{{ansi.green}}"
+    readonly property color yellow:  "{{ansi.yellow}}"
+
+    readonly property string font: "JetBrainsMono Nerd Font"
+    readonly property int fontSize: 13
+
+    // The bar has no background of its own: the top of the wallpaper is
+    // solid ink, so the text sits directly on it. Give it a colour here if
+    // the wallpaper ever changes to something busy at the top.
+    readonly property color barBackground: "transparent"
+    readonly property int barHeight: 30
+    readonly property int barMargin: 16
+    readonly property int gap: 18
+
+    // Panels, launcher, notifications
+    readonly property int radius: 2
+    readonly property int pad: 14
+    readonly property int rowHeight: 28
+    readonly property int panelWidth: 380
+}

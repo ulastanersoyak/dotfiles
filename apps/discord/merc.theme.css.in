@@ -1,0 +1,117 @@
+/**
+ * @name merc
+ * @description Ink and cream, from the merc wallpaper. Rendered from palette.toml by `merc build`.
+ * @version 1.0.0
+ */
+
+/* Both the current variable names and the older ones, so one Discord
+   update does not undo the theme. */
+.theme-dark, .theme-darker, .theme-midnight, .theme-light,
+.visual-refresh.theme-dark, .visual-refresh.theme-darker, .visual-refresh.theme-midnight {
+    /* backgrounds: current names */
+    --background-base-lowest: {{bg}};
+    --background-base-lower: {{bg}};
+    --background-base-low: {{bg_alt}};
+    --background-surface-high: {{bg_alt}};
+    --background-surface-higher: {{surface}};
+    --background-surface-highest: {{surface}};
+    --background-gradient-chat: {{bg}};
+    --background-gradient-lowest: {{bg}};
+    --background-gradient-lower: {{bg}};
+    --background-gradient-low: {{bg_alt}};
+    --background-mod-subtle: rgba({{bright.rgb}}, 0.04);
+    --background-mod-normal: rgba({{bright.rgb}}, 0.07);
+    --background-mod-strong: rgba({{bright.rgb}}, 0.11);
+    --background-code: {{bg_alt}};
+    --chat-background-default: {{bg_alt}};
+    --bg-overlay-chat: {{bg}};
+    --bg-overlay-floating: {{bg_alt}};
+    --bg-surface-overlay: {{bg_alt}};
+    --card-background-default: {{bg_alt}};
+    --modal-background: {{bg_alt}};
+    --modal-footer-background: {{bg}};
+
+    /* backgrounds: older names */
+    --background-primary: {{bg}};
+    --background-secondary: {{bg_alt}};
+    --background-secondary-alt: {{bg_alt}};
+    --background-tertiary: {{bg}};
+    --background-floating: {{bg_alt}};
+    --background-accent: {{slate}};
+    --background-modifier-hover: rgba({{bright.rgb}}, 0.05);
+    --background-modifier-active: rgba({{bright.rgb}}, 0.08);
+    --background-modifier-selected: rgba({{bright.rgb}}, 0.10);
+    --background-modifier-accent: {{subtle}};
+    --background-message-hover: rgba({{bright.rgb}}, 0.03);
+    --channeltextarea-background: {{surface}};
+    --scrollbar-thin-thumb: {{subtle}};
+    --scrollbar-auto-thumb: {{subtle}};
+    --scrollbar-auto-track: transparent;
+
+    /* inputs and lines */
+    --input-background: {{surface}};
+    --input-background-default: {{surface}};
+    --input-border-default: {{subtle}};
+    --border-subtle: {{surface}};
+    --border-normal: {{subtle}};
+    --border-strong: {{muted}};
+    --border-faint: {{surface}};
+    --app-frame-border: {{surface}};
+    --divider-subtle: {{surface}};
+
+    /* text */
+    --text-default: {{fg}};
+    --text-normal: {{fg}};
+    --text-strong: {{bright}};
+    --text-primary: {{fg}};
+    --text-secondary: {{taupe}};
+    --text-subtle: {{taupe}};
+    --text-muted: {{muted}};
+    --text-tertiary: {{muted}};
+    --text-link: {{ansi.blue}};
+    --text-brand: {{bright}};
+    --header-primary: {{bright}};
+    --header-secondary: {{taupe}};
+    --channels-default: {{taupe}};
+    --channel-icon: {{muted}};
+    --interactive-normal: {{taupe}};
+    --interactive-hover: {{fg}};
+    --interactive-active: {{bright}};
+    --interactive-muted: {{subtle}};
+    --icon-default: {{taupe}};
+    --icon-primary: {{fg}};
+    --icon-secondary: {{taupe}};
+    --icon-tertiary: {{muted}};
+    --icon-muted: {{muted}};
+
+    /* accent: Discord's blurple becomes the slate of the painting */
+    --brand-experiment: {{slate}};
+    --brand-260: {{ansi.bright_blue}};
+    --brand-360: {{ansi.blue}};
+    --brand-500: {{slate}};
+    --brand-530: {{slate}};
+    --brand-560: {{slate}};
+    --brand-600: {{slate}};
+    --background-brand: {{slate}};
+    --bg-brand: {{slate}};
+    --control-brand-foreground: {{bright}};
+    --mention-foreground: {{bright}};
+    --mention-background: rgba({{ansi.blue.rgb}}, 0.25);
+    --background-mentioned: rgba({{ansi.yellow.rgb}}, 0.07);
+    --background-mentioned-hover: rgba({{ansi.yellow.rgb}}, 0.10);
+    --info-warning-foreground: {{ansi.yellow}};
+
+    /* state */
+    --status-positive: {{ansi.green}};
+    --status-danger: {{ansi.red}};
+    --status-warning: {{ansi.yellow}};
+    --text-positive: {{ansi.green}};
+    --text-danger: {{ansi.red}};
+    --text-warning: {{ansi.yellow}};
+    --green-360: {{ansi.green}};
+    --red-400: {{ansi.red}};
+    --yellow-300: {{ansi.yellow}};
+}
+
+::selection { background: {{slate}}; color: {{bright}}; }
+code, pre { font-family: "JetBrainsMono Nerd Font", monospace; }

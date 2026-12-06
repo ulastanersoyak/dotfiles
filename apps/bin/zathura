@@ -1,0 +1,6 @@
+#!/bin/sh
+# zathura with this setup's colours. This directory is first on PATH inside the
+# merc session (hypr/lua/env.lua), so every way of starting zathura ends up here:
+# a terminal, the launcher, or opening a file from the file manager.
+MERC_APPS="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec /usr/bin/zathura --config-dir "$MERC_APPS/zathura" "$@"

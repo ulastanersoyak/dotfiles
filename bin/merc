@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""merc — build and try the setup without touching ~/.config.
+
+  merc build     render every *.in template from palette.toml
+  merc test      build, then open the setup in a nested Hyprland window
+  merc check     build, then ask Hyprland and foot to validate their configs
+  merc session   print the command that adds the setup to the login screen
+  merc firefox   recolour Firefox through Pywalfox (--restore puts it back)
+  merc apps      recolour Qt/KDE and GTK applications (--restore puts it back)
+  merc discord   write the pywal-discord theme for BetterDiscord (--restore removes it)
+
+Templates are any file ending in .in; the rendered file sits next to it
+without the suffix. Placeholders:
+
+  {{bright}}       #F4EDC8      {{bright.hex}}   F4EDC8
+  {{bright.rgb}}   244,237,200  {{ansi.red}}     colours from the [ansi] table
+  {{look.terminal_opacity}}     values from the [look] table, unchanged
+  {{root}}         absolute path of this repository; {{home}} likewise
+"""
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_.]+)\s*\}\}")
+
+
+def load_palette():
+    with open(ROOT / "palette.toml", "rb") as f:
+        data = tomllib.load(f)
+    colours = dict(data["ui"])
+    colours.update({f"ansi.{k}": v for k, v in data["ansi"].items()})
+    # Plain settings such as look.terminal_opacity are substituted as they are.
+    colours.update({f"look.{k}": str(v) for k, v in data.get("look", {}).items()})
+    return colours
+
+
+def lookup(colours, key):
+    if key == "root":
+        return str(ROOT)
+    if key == "home":
+        return str(Path.home())
+    fmt = None
+    if key not in colours and "." in key:
+        key, fmt = key.rsplit(".", 1)
+    if key not in colours:
+        raise KeyError(key)
+    value = colours[key]
+    if fmt is None:
+        return value
+    if fmt == "hex":
+        return value.lstrip("#")
+    if fmt == "rgb":
+        h = value.lstrip("#")
+        return ",".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+    raise KeyError(f"{key}.{fmt}")
+
+
+def build():
+    colours = load_palette()
+    failed = False
+    for src in sorted(ROOT.rglob("*.in")):
+        if ".git" in src.parts:
+            continue
+        missing = []
+
+        def sub(m):
+            try:
+                return lookup(colours, m.group(1))
+            except KeyError as e:
+                missing.append(str(e))
+                return m.group(0)
+
+        out = PLACEHOLDER.sub(sub, src.read_text())
+        rel = src.relative_to(ROOT)
+        if missing:
+            print(f"error  {rel}: unknown placeholder {', '.join(sorted(set(missing)))}")
+            failed = True
+            continue
+        dst = src.with_suffix("")
+        dst.write_text(out)
+        dst.chmod(src.stat().st_mode)
+        print(f"built  {rel.with_suffix('')}")
+    link_gpus()
+    return not failed
+
+
+def link_gpus():
+    """Point hypr/gpu/intel and hypr/gpu/nvidia at this machine's cards.
+
+    The compositor is told which cards to open through AQ_DRM_DEVICES, a
+    ':'-separated list, and the stable /dev/dri/by-path names contain ':'
+    themselves, hence the links. `cards` lists the ones found, so the config
+    never has to open a card just to see whether it is there.
+    """
+    found = {}
+    for card in sorted(pathlib.Path("/sys/class/drm").glob("card[0-9]*")):
+        if "-" in card.name:
+            continue
+        try:
+            vendor = (card / "device/vendor").read_text().strip()
+            pci = (card / "device").resolve().name
+        except OSError:
+            continue
+        node = pathlib.Path(f"/dev/dri/by-path/pci-{pci}-card")
+        if node.exists() or node.is_symlink():
+            # "intel" is the built-in card that drives the laptop screen.
+            found.setdefault("nvidia" if vendor == "0x10de" else "intel", node)
+    gpu = ROOT / "hypr/gpu"
+    gpu.mkdir(exist_ok=True)
+    for name in ("intel", "nvidia"):
+        link = gpu / name
+        target = found.get(name)
+        current = os.readlink(link) if link.is_symlink() else None
+        if target is None:
+            if current is not None:
+                link.unlink()
+        elif current != str(target):
+            if current is not None:
+                link.unlink()
+            link.symlink_to(target)
+    cards = " ".join(n for n in ("intel", "nvidia") if n in found) + "\n"
+    listing = gpu / "cards"
+    if not listing.exists() or listing.read_text() != cards:
+        listing.write_text(cards)
+
+
+def check():
+    ok = True
+    for name, cmd in (
+        ("hyprland", ["Hyprland", "--verify-config", "--config", str(ROOT / "hypr/hyprland.lua")]),
+        ("foot", ["foot", "--check-config", "-c", str(ROOT / "foot/foot.ini")]),
+    ):
+        r = subprocess.run(cmd, capture_output=True, text=True, env=session_env())
+        tail = (r.stdout + r.stderr).strip().splitlines()[-6:]
+        print(f"{'ok    ' if r.returncode == 0 else 'FAIL  '} {name}")
+        if r.returncode != 0:
+            ok = False
+            print("\n".join("       " + line for line in tail))
+    return ok
+
+
+def session_env(nested=False):
+    env = dict(os.environ, MERC_ROOT=str(ROOT))
+    if nested:
+        env["MERC_NESTED"] = "1"
+    return env
+
+
+def test():
+    os.execvpe(
+        "Hyprland",
+        ["Hyprland", "--config", str(ROOT / "hypr/hyprland.lua")],
+        session_env(nested=True),
+    )
+
+
+def session():
+    entry = ROOT / "session/merc.desktop"
+    target = "/usr/share/wayland-sessions/hyprland-merc.desktop"
+    print("This setup becomes a second entry on the login screen; the existing")
+    print("Hyprland entry stays as it is. Run this once:\n")
+    print(f"  sudo install -m 644 {entry} {target}\n")
+    print("To remove it again:\n")
+    print(f"  sudo rm {target}")
+    return 0
+
+
+def firefox(restore):
+    """Pywalfox reads ~/.cache/wal/colors.json, a file pywal owns.
+
+    The original is kept next to it the first time and put back by --restore.
+    """
+    cache = Path.home() / ".cache/wal"
+    live = cache / "colors.json"
+    backup = cache / "colors.json.before-merc"
+    if restore:
+        if not backup.exists():
+            print("nothing to restore: no backup found")
+            return 1
+        backup.replace(live)
+        print(f"restored {live}")
+    else:
+        cache.mkdir(parents=True, exist_ok=True)
+        if live.exists() and not backup.exists():
+            live.replace(backup)
+            print(f"kept the previous colours as {backup}")
+        live.write_text((ROOT / "firefox/colors.json").read_text())
+        print(f"wrote {live}")
+    r = subprocess.run(["pywalfox", "update"], capture_output=True, text=True)
+    if r.returncode != 0:
+        print("pywalfox update failed:", (r.stdout + r.stderr).strip())
+        return 1
+    print("told Firefox to update (the Pywalfox extension must be enabled)")
+    return 0
+
+
+def gtk_colour(name, c):
+    """Palette colour for one of the names Breeze's GTK theme reads from
+    ~/.config/gtk-*/colors.css."""
+    n = name.removesuffix("_breeze")
+    off = "insensitive" in n
+    for word, colour in (("error", "ansi.red"), ("warning", "ansi.yellow"), ("success", "ansi.green")):
+        if word in n:
+            return c["subtle"] if off else c[colour]
+    if "link_visited" in n:
+        return c["ansi.magenta"]
+    if "link" in n:
+        return c["ansi.blue"]
+    if "decoration" in n:                      # focus and hover outlines
+        return c["subtle"] if off else c["bright"]
+    if "border" in n:
+        return c["surface"] if off else c["subtle"]
+    if "selected_bg" in n:
+        return c["bg_alt"] if off else c["slate"]
+    if "selected_fg" in n:
+        return c["muted"] if off else c["bright"]
+    if "button_background" in n:
+        return c["bg_alt"] if off else c["surface"]
+    if "tooltip_background" in n:
+        return c["bg_alt"]
+    if any(w in n for w in ("foreground", "fg_color", "text")):
+        return c["muted"] if off or "unfocused_view_text" in n else c["fg"]
+    if any(w in n for w in ("base_color", "view_bg", "content_view_bg", "header_background", "titlebar_background")):
+        return c["bg"]
+    return c["bg_alt"]                         # remaining window backgrounds
+
+
+def apps(restore):
+    """Qt/KDE and GTK applications read their colours from ~/.config, which
+    both this setup and the previous setup share. The files are copied aside
+    the first time and put back by --restore."""
+    import shutil
+    home = Path.home()
+    backup = home / ".local/state/merc/apps-backup"
+    targets = [home / ".config/kdeglobals",
+               home / ".config/gtk-3.0/colors.css",
+               home / ".config/gtk-4.0/colors.css"]
+
+    if restore:
+        if not backup.exists():
+            print("nothing to restore: no backup found")
+            return 1
+        for t in targets:
+            saved = backup / t.relative_to(home / ".config")
+            if saved.exists():
+                shutil.copy2(saved, t)
+                print(f"restored {t}")
+        print("applications pick the colours up when they are next started")
+        return 0
+
+    for t in targets:
+        saved = backup / t.relative_to(home / ".config")
+        if t.exists() and not saved.exists():
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(t, saved)
+    print(f"previous colours are kept in {backup}")
+
+    schemes = home / ".local/share/color-schemes"
+    schemes.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "share/color-schemes/Merc.colors", schemes / "Merc.colors")
+    r = subprocess.run(["plasma-apply-colorscheme", "Merc"], capture_output=True, text=True)
+    print("Qt/KDE:", "applied" if r.returncode == 0 else "FAILED " + (r.stdout + r.stderr).strip())
+
+    colours = load_palette()
+    for t in targets[1:]:
+        if not t.exists():
+            continue
+        lines = []
+        for line in t.read_text().splitlines():
+            m = re.match(r"@define-color (\S+) ", line)
+            lines.append(f"@define-color {m.group(1)} {gtk_colour(m.group(1), colours).lower()};" if m else line)
+        t.write_text("\n".join(lines) + "\n")
+        print(f"GTK: wrote {t}")
+    print("applications pick the colours up when they are next started")
+    return 0
+
+
+def discord(restore):
+    """Writes the pywal-discord theme (github.com/franekxtb/pywal-discord,
+    GPL-3), filled from palette.toml instead of from pywal, to where
+    BetterDiscord looks for themes. BetterDiscord itself is not installed by
+    this command; without it the official Discord app ignores the file."""
+    theme = Path.home() / ".config/BetterDiscord/themes/pywal-discord-default.theme.css"
+    if restore:
+        theme.unlink(missing_ok=True)
+        print(f"removed {theme}")
+        return 0
+    # Put together the way pywal-discord's own script does it:
+    # header (with the theme's name in it), colours, rules.
+    src = ROOT / "apps/discord"
+    meta = (src / "pywal-discord/meta.css").read_text().replace("@name Pywal-Discord", "@name Pywal-Discord-default")
+    theme.parent.mkdir(parents=True, exist_ok=True)
+    # pywal-discord's rules target class and colour names Discord has since
+    # renamed, so alone they change almost nothing today. This setup's own
+    # rules for the current names (merc.theme.css) are appended to the same
+    # theme, after its header comment.
+    current = (src / "merc.theme.css").read_text()
+    current = current[current.index("*/") + 2:]
+    theme.write_text(meta + (src / "wal-colors.css").read_text()
+                     + (src / "pywal-discord/pywal-discord-default.css").read_text()
+                     + "\n/* ---- current Discord (added on top) ---- */\n" + current)
+    print(f"wrote {theme}")
+    print("in Discord with BetterDiscord: Settings > Themes > switch on Pywal-Discord-default")
+    return 0
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd not in ("build", "test", "check", "session", "firefox", "apps", "discord"):
+        print(__doc__.strip())
+        return 1
+    if not build():
+        return 1
+    if cmd == "check":
+        return 0 if check() else 1
+    if cmd == "test":
+        test()
+    if cmd == "session":
+        return session()
+    if cmd == "firefox":
+        return firefox("--restore" in sys.argv[2:])
+    if cmd == "discord":
+        return discord("--restore" in sys.argv[2:])
+    if cmd == "apps":
+        return apps("--restore" in sys.argv[2:])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

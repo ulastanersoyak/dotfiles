@@ -1,0 +1,7 @@
+#!/bin/sh
+# Login-screen entry point: Hyprland with this repository's config.
+# Installed by `merc session`; the regular Hyprland entry is left alone.
+MERC_ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+export MERC_ROOT
+"$MERC_ROOT/bin/merc" build >/dev/null 2>&1
+exec start-hyprland -- --config "$MERC_ROOT/hypr/hyprland.lua"
