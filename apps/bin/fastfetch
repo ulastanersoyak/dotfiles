@@ -2,5 +2,12 @@
 # fastfetch with this setup's colours. This directory is first on PATH inside the
 # merc session (hypr/lua/env.lua), so every way of starting fastfetch ends up here:
 # a terminal, the launcher, or opening a file from the file manager.
+#
+# the logo is the face from the wallpaper, drawn as a picture. only foot is
+# known to show it here; anywhere else gets the small fedora logo.
 MERC_APPS="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+case "${TERM:-}" in
+    foot*) set -- --logo-type sixel --logo "$MERC_APPS/fastfetch/logo.png" "$@" ;;
+    *) set -- --logo-type builtin --logo fedora_small --logo-color-1 bright_white --logo-color-2 bright_white "$@" ;;
+esac
 exec /usr/bin/fastfetch -c "$MERC_APPS/fastfetch/config.jsonc" "$@"

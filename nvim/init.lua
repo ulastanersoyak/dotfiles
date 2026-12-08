@@ -7,6 +7,7 @@ vim.g.maplocalleader = " "
 require("options")
 require("keymaps")
 require("autocmds")
+require("start").setup()
 
 -- Bootstrap lazy.nvim (plugin manager)
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

@@ -1,0 +1,43 @@
+# Rendered to theme.txt by `bin/merc build`; installed by `bin/merc grub`.
+# The boot menu: the wallpaper under a veil of ink, and the list of systems
+# in the bar's font. The chosen entry is the cream, the rest are taupe.
+
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-color: "{{bg}}"
+title-text: ""
+terminal-font: "JetBrains Mono Regular 16"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
+terminal-border: "0"
+
++ boot_menu {
+    left = 25%
+    top = 36%
+    width = 50%
+    height = 40%
+    item_font = "JetBrains Mono Regular 18"
+    item_color = "{{taupe}}"
+    selected_item_font = "JetBrains Mono Bold 18"
+    selected_item_color = "{{bright}}"
+    item_height = 34
+    item_padding = 0
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
+}
+
++ label {
+    id = "__timeout__"
+    left = 0
+    top = 88%
+    width = 100%
+    align = "center"
+    font = "JetBrains Mono Regular 14"
+    color = "{{fg}}"
+    text = "@TIMEOUT_NOTIFICATION_SHORT@"
+}

@@ -17,6 +17,7 @@ touch `~/.config/hypr` or any other setup already on the machine.
 - `foot/`, `fish/`, `lock/`: terminal, shell prompt, colours and helpers, lock screen
 - `nvim/`: the whole neovim config; `~/.config/nvim` is a link to it
 - `login/`: sddm login screen that matches the lock screen
+- `boot/`: boot screen (plymouth) with the wallpaper behind a small spinner, and a boot menu (grub) theme
 - `apps/`: zathura, btop, fastfetch, yazi and discord themes
 - `firefox/`, `share/`: pywalfox colours, kde colour scheme
 - `wallpaper/merc.png`: the wallpaper the palette comes from
@@ -29,7 +30,7 @@ on a fresh fedora install:
 ```sh
 sudo dnf install -y git
 git clone git@github.com:ulastanersoyak/dotfiles.git ~/merc
-~/merc/install.sh            # add --login to also make sddm the login screen, themed
+~/merc/install.sh            # add --login for the themed sddm login screen, --boot for the boot screen and boot menu
 ```
 
 it enables the two copr repositories hyprland and quickshell come from,
@@ -47,6 +48,9 @@ bin/merc build      # render the templates
 bin/merc test       # try it in a window inside the current session (alt instead of super)
 bin/merc session    # prints the command that adds it to the login screen
 bin/merc login      # prints the commands that theme the login screen itself (sddm)
+bin/merc boot       # prints the commands that put the wallpaper on the boot screen
+bin/merc grub       # prints the commands that theme the boot menu
+bin/merc startpage  # the wallpaper and a clock as firefox's start page (--restore to undo)
 ```
 
 then pick `Hyprland (merc)` at the login screen.
@@ -56,7 +60,7 @@ can be undone:
 
 ```sh
 bin/merc firefox    # pywalfox            (--restore)
-bin/merc apps       # qt/kde and gtk apps (--restore)
+bin/merc apps       # qt/kde and gtk apps, and folder icons in the palette (--restore)
 bin/merc discord    # betterdiscord theme (--restore)
 ```
 

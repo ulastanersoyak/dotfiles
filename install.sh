@@ -3,6 +3,7 @@
 #
 #   ./install.sh            packages, fonts, cursor, links, login entry
 #   ./install.sh --login    the same, and make sddm with the merc theme the login screen
+#   ./install.sh --boot     the same, and put the wallpaper on the boot screen and boot menu
 #   ./install.sh --no-dev   skip the programming tools (compilers, rust, neovim plugins)
 #
 # safe to run again: every step checks what is already there. nothing in
@@ -12,12 +13,14 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 login=0
+boot=0
 dev=1
 for arg in "$@"; do
     case "$arg" in
         --login) login=1 ;;
+        --boot) boot=1 ;;
         --no-dev) dev=0 ;;
-        -h | --help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -49,6 +52,8 @@ desktop=(
     jetbrains-mono-fonts fontconfig
     git curl unzip tar xz python3
     plasma-workspace breeze-gtk      # `merc apps`: colours for qt/kde and gtk programs
+    papirus-icon-theme               # `merc apps`: the folder icons are redrawn from it
+    ImageMagick                      # the picture logo in fastfetch, boot pictures
 )
 devel=(
     neovim gcc gcc-c++ make cmake clang clang-tools-extra bear
@@ -57,6 +62,7 @@ devel=(
 pkgs=("${desktop[@]}")
 [ "$dev" -eq 1 ] && pkgs+=("${devel[@]}")
 [ "$login" -eq 1 ] && pkgs+=(sddm)
+[ "$boot" -eq 1 ] && pkgs+=(plymouth plymouth-scripts plymouth-plugin-two-step grub2-tools grub2-tools-extra)
 
 say "packages"
 sudo dnf -y install "${pkgs[@]}"
@@ -133,6 +139,26 @@ if [ "$login" -eq 1 ]; then
     sudo systemctl set-default graphical.target
 fi
 
+# --------------------------------------------------------------- boot screen
+if [ "$boot" -eq 1 ]; then
+    say "boot screen (plymouth)"
+    "$root/bin/merc" boot >/dev/null
+    sudo install -d /usr/share/plymouth/themes/merc
+    sudo cp /usr/share/plymouth/themes/spinner/*.png /usr/share/plymouth/themes/merc/
+    sudo rm -f /usr/share/plymouth/themes/merc/watermark.png
+    sudo install -m 644 "$root/boot/merc.plymouth" "$root/boot/background-tile.png" /usr/share/plymouth/themes/merc/
+    sudo plymouth-set-default-theme merc -R
+
+    say "boot menu (grub)"
+    "$root/bin/merc" grub >/dev/null
+    sudo install -d /boot/grub2/themes/merc
+    sudo install -m 644 "$root/boot/grub/theme.txt" "$root/boot/grub/background.png" "$root"/boot/grub/*.pf2 /boot/grub2/themes/merc/
+    sudo cp -n /etc/default/grub /etc/default/grub.before-merc
+    sudo sed -i -e '/^GRUB_THEME=/d' -e 's/^GRUB_TERMINAL_OUTPUT=.*/GRUB_TERMINAL_OUTPUT="gfxterm"/' /etc/default/grub
+    echo 'GRUB_THEME="/boot/grub2/themes/merc/theme.txt"' | sudo tee -a /etc/default/grub >/dev/null
+    sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+fi
+
 # ------------------------------------------------------------ neovim plugins
 if [ "$dev" -eq 1 ]; then
     say "neovim plugins and language servers (a few minutes the first time)"
@@ -154,7 +180,8 @@ done. log out and pick "Hyprland (merc)" on the login screen.
 
 optional, each with --restore to undo:
   $root/bin/merc firefox    colours for firefox (needs the pywalfox extension)
-  $root/bin/merc apps       colours for qt/kde and gtk programs
+  $root/bin/merc apps       colours and folder icons for qt/kde and gtk programs
+  $root/bin/merc startpage  the wallpaper and a clock as firefox's start page
   $root/bin/merc discord    theme for betterdiscord
 
 not handled here: the nvidia driver (rpmfusion: akmod-nvidia). without it the

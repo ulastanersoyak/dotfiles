@@ -6,6 +6,9 @@
   merc check     build, then ask Hyprland and foot to validate their configs
   merc session   print the command that adds the setup to the login screen
   merc login     print the commands that theme the login screen (sddm)
+  merc boot      print the commands that put the wallpaper on the boot screen
+  merc grub      print the commands that theme the boot menu (grub)
+  merc startpage make the wallpaper and a clock firefox's start page
   merc firefox   recolour Firefox through Pywalfox (--restore puts it back)
   merc apps      recolour Qt/KDE and GTK applications (--restore puts it back)
   merc discord   write the pywal-discord theme for BetterDiscord (--restore removes it)
@@ -187,6 +190,88 @@ def login():
     return 0
 
 
+def boot():
+    """The boot screen (plymouth) lives in the initramfs, so root has to install it.
+
+    The theme is fedora's own spinner theme with the wallpaper behind it; the
+    spinner and any text sit at the top, where the wallpaper is dark. The
+    picture is cut to the laptop panel (1920x1200); plymouth does not scale it,
+    so a lower screen shows the top of it.
+    """
+    theme = "/usr/share/plymouth/themes/merc"
+    spinner = "/usr/share/plymouth/themes/spinner"
+    picture = ROOT / "boot/background-tile.png"
+    made = subprocess.run(
+        ["magick", str(ROOT / "wallpaper/merc.png"), "-resize", "1920x1200^",
+         "-gravity", "center", "-extent", "1920x1200", "-strip", str(picture)],
+        capture_output=True, text=True)
+    if made.returncode != 0:
+        print("could not make the boot picture (is imagemagick installed?)")
+        print(made.stderr.strip())
+        return 1
+    try:
+        current = subprocess.run(["plymouth-set-default-theme"], capture_output=True,
+                                 text=True).stdout.strip() or "bgrt"
+    except FileNotFoundError:
+        print("plymouth is not installed")
+        return 1
+    if current == "merc":
+        current = "bgrt"
+    print("This changes the screen shown while the computer starts and shuts down.")
+    print("The last command rebuilds the start-up image of the running kernel and")
+    print("takes about a minute. Run:\n")
+    print(f"  sudo install -d {theme}")
+    print(f"  sudo cp {spinner}/*.png {theme}/")
+    print(f"  sudo rm -f {theme}/watermark.png")
+    print(f"  sudo install -m 644 {ROOT}/boot/merc.plymouth {picture} {theme}/")
+    print("  sudo plymouth-set-default-theme merc -R\n")
+    print("It shows at the next restart. To go back to the previous boot screen:\n")
+    print(f"  sudo plymouth-set-default-theme {current} -R")
+    return 0
+
+
+def grub():
+    """The boot menu. Fedora draws it as plain text and hides it unless a boot
+    failed, so this is two changes: draw it graphically with the theme, and
+    (optionally) show it at every start.
+    """
+    out = ROOT / "boot/grub"
+    theme = "/boot/grub2/themes/merc"
+    fonts = "/usr/share/fonts/jetbrains-mono-fonts"
+    jobs = [["magick", str(ROOT / "wallpaper/merc.png"), "-resize", "1920x1200^",
+             "-gravity", "center", "-extent", "1920x1200",
+             "-fill", load_palette()["bg"], "-colorize", "55",
+             "-strip", str(out / "background.png")]]
+    for style, size in (("Regular", 14), ("Regular", 16), ("Regular", 18), ("Bold", 18)):
+        jobs.append(["grub2-mkfont", "-s", str(size), "-o", str(out / f"jbm-{style.lower()}-{size}.pf2"),
+                     f"{fonts}/JetBrainsMono-{style}.otf"])
+    for job in jobs:
+        try:
+            made = subprocess.run(job, capture_output=True, text=True)
+        except FileNotFoundError:
+            print(f"{job[0]} is not installed")
+            return 1
+        if made.returncode != 0:
+            print(f"{job[0]} failed:\n{made.stderr.strip()}")
+            return 1
+    print("This themes the menu that lists the kernels before the system starts.")
+    print("It edits /etc/default/grub (a copy is kept) and rewrites the menu. Run:\n")
+    print(f"  sudo install -d {theme}")
+    print(f"  sudo install -m 644 {out}/theme.txt {out}/background.png {out}/*.pf2 {theme}/")
+    print("  sudo cp -n /etc/default/grub /etc/default/grub.before-merc")
+    print("  sudo sed -i -e '/^GRUB_THEME=/d' -e 's/^GRUB_TERMINAL_OUTPUT=.*/GRUB_TERMINAL_OUTPUT=\"gfxterm\"/' /etc/default/grub")
+    print(f"  echo 'GRUB_THEME=\"{theme}/theme.txt\"' | sudo tee -a /etc/default/grub")
+    print("  sudo grub2-mkconfig -o /boot/grub2/grub.cfg\n")
+    print("Fedora only shows the menu after a failed start, or when Esc is tapped")
+    print("while the computer starts. To show it for 5 seconds at every start:\n")
+    print("  sudo grub2-editenv - unset menu_auto_hide\n")
+    print("To go back:\n")
+    print("  sudo cp /etc/default/grub.before-merc /etc/default/grub")
+    print("  sudo grub2-mkconfig -o /boot/grub2/grub.cfg")
+    print("  sudo grub2-editenv - set menu_auto_hide=1")
+    return 0
+
+
 def firefox(restore):
     """Pywalfox reads ~/.cache/wal/colors.json, a file pywal owns.
 
@@ -213,6 +298,63 @@ def firefox(restore):
         print("pywalfox update failed:", (r.stdout + r.stderr).strip())
         return 1
     print("told Firefox to update (the Pywalfox extension must be enabled)")
+    return 0
+
+
+def firefox_profile():
+    """The profile firefox opens by default, or None."""
+    import configparser
+    for base in (Path.home() / ".config/mozilla/firefox", Path.home() / ".mozilla/firefox"):
+        names = []
+        for ini, wanted in (("installs.ini", None), ("profiles.ini", "1")):
+            cfg = configparser.ConfigParser()
+            cfg.read(base / ini)
+            for section in cfg.sections():
+                if ini == "installs.ini" and cfg[section].get("Default"):
+                    names.append(cfg[section]["Default"])
+                elif ini == "profiles.ini" and cfg[section].get("Default") == wanted and cfg[section].get("Path"):
+                    names.append(cfg[section]["Path"])
+        for name in names:
+            if (base / name).is_dir():
+                return base / name
+    return None
+
+
+def startpage(restore):
+    """Firefox's home page is a setting in the profile, so that part is done
+    here, in a marked block in user.js. New tabs cannot be pointed at a file by
+    a setting; that needs two files in firefox's program folder, which root
+    has to put there."""
+    page = ROOT / "firefox/start/index.html"
+    url = "file://" + str(page)
+    begin, end = "// merc start page >>>", "// <<< merc start page"
+    profile = firefox_profile()
+    if profile is None:
+        print("no firefox profile found; start firefox once first")
+        return 1
+    userjs = profile / "user.js"
+    text = userjs.read_text() if userjs.exists() else ""
+    text = re.sub(re.escape(begin) + r".*?" + re.escape(end) + r"\n?", "", text, flags=re.DOTALL)
+    lib = "/usr/lib64/firefox"
+    if restore:
+        if text.strip():
+            userjs.write_text(text)
+        elif userjs.exists():
+            userjs.unlink()
+        print(f"removed the home page from {userjs}")
+        print("firefox remembers the last home page: set it back under")
+        print("settings > home > homepage and new windows > firefox home.")
+        print("\nif the new tab part was installed, remove it with:\n")
+        print(f"  sudo rm {lib}/defaults/pref/autoconfig.js {lib}/merc.cfg")
+        return 0
+    block = f'{begin}\nuser_pref("browser.startup.homepage", "{url}");\n{end}\n'
+    userjs.write_text(text + ("" if text.endswith("\n") or not text else "\n") + block)
+    print(f"home page set in {userjs}")
+    print("it shows in new windows and on the home button after firefox is restarted.\n")
+    print("for new tabs as well, run these and restart firefox:\n")
+    print(f"  sudo install -m 644 {ROOT}/firefox/start/autoconfig.js {lib}/defaults/pref/autoconfig.js")
+    print(f"  sudo install -m 644 {ROOT}/firefox/start/merc.cfg {lib}/merc.cfg\n")
+    print("to undo everything: bin/merc startpage --restore")
     return 0
 
 
@@ -247,6 +389,51 @@ def gtk_colour(name, c):
     return c["bg_alt"]                         # remaining window backgrounds
 
 
+def icons(home, colours):
+    """An icon theme of its own, `merc`: papirus with its blue folders redrawn
+    in the palette. Only the folder icons are written; everything else is
+    inherited from papirus-dark. Returns the theme name, or None."""
+    source = Path("/usr/share/icons/Papirus")
+    if not source.is_dir():
+        print("icons: papirus-icon-theme is not installed, skipped")
+        return None
+    swap = {
+        "#5294e2": colours["taupe"], "#4877b1": colours["muted"],     # front, back
+        "#607d8b": colours["taupe"], "#4d646f": colours["muted"],     # small sizes
+        "#e4e4e4": colours["bright"],                                 # the paper inside
+        "#1d344f": colours["bg"], "#222c31": colours["bg"],           # the mark on the front
+    }
+    pattern = re.compile("|".join(swap), re.IGNORECASE)
+    blue = re.compile(r"^(folder|user)-blue(-.*)?\.svg$")
+    theme = home / ".local/share/icons/merc"
+    sections, count = [], 0
+    for places in sorted(source.glob("*/places")):
+        size = places.parent.name                       # 48x48 or 48x48@2x
+        px, _, scale = size.partition("@")
+        out = theme / size / "places"
+        out.mkdir(parents=True, exist_ok=True)
+        for entry in places.iterdir():
+            real = entry.resolve()
+            if not blue.match(real.name):
+                continue
+            name = blue.sub(lambda m: m.group(1) + (m.group(2) or "") + ".svg", entry.name)
+            target = out / name
+            if target.is_symlink():
+                target.unlink()
+            target.write_text(pattern.sub(lambda m: swap[m.group(0).lower()], real.read_text()))
+            count += 1
+        sections.append((f"{size}/places", px.split("x")[0], scale.rstrip("x") or "1"))
+    index = ["[Icon Theme]", "Name=merc", "Comment=papirus with folders in the merc palette",
+             "Inherits=Papirus-Dark,breeze-dark,hicolor", "Example=folder",
+             "Directories=" + ",".join(d for d, _, _ in sections), ""]
+    for d, px, scale in sections:
+        index += [f"[{d}]", f"Size={px}", f"Scale={scale}", "Context=Places", "Type=Fixed", ""]
+    (theme / "index.theme").write_text("\n".join(index))
+    subprocess.run(["gtk-update-icon-cache", "-q", "-f", str(theme)], capture_output=True)
+    print(f"icons: wrote {count} folder icons to {theme}")
+    return "merc"
+
+
 def apps(restore):
     """Qt/KDE and GTK applications read their colours from ~/.config, which
     both this setup and the previous setup share. The files are copied aside
@@ -267,6 +454,11 @@ def apps(restore):
             if saved.exists():
                 shutil.copy2(saved, t)
                 print(f"restored {t}")
+        saved = backup / "icon-theme"
+        if saved.exists():
+            subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme",
+                            saved.read_text().strip()])
+            print(f"restored the icon theme ({saved.read_text().strip()})")
         print("applications pick the colours up when they are next started")
         return 0
 
@@ -293,6 +485,24 @@ def apps(restore):
             lines.append(f"@define-color {m.group(1)} {gtk_colour(m.group(1), colours).lower()};" if m else line)
         t.write_text("\n".join(lines) + "\n")
         print(f"GTK: wrote {t}")
+
+    theme = icons(home, colours)
+    if theme:
+        saved = backup / "icon-theme"
+        r = subprocess.run(["gsettings", "get", "org.gnome.desktop.interface", "icon-theme"],
+                           capture_output=True, text=True)
+        current = r.stdout.strip().strip("'")
+        if r.returncode == 0 and current != theme and not saved.exists():
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            saved.write_text(current + "\n")
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme", theme])
+        # qt and kde programs read the icon theme from kdeglobals (saved above)
+        try:
+            subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "Icons",
+                            "--key", "Theme", theme], capture_output=True)
+        except FileNotFoundError:
+            pass
+        print(f"icons: theme set to {theme}")
     print("applications pick the colours up when they are next started")
     return 0
 
@@ -328,7 +538,7 @@ def discord(restore):
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("build", "test", "check", "session", "login", "firefox", "apps", "discord"):
+    if cmd not in ("build", "test", "check", "session", "login", "boot", "grub", "startpage", "firefox", "apps", "discord"):
         print(__doc__.strip())
         return 1
     if not build():
@@ -341,6 +551,12 @@ def main():
         return session()
     if cmd == "login":
         return login()
+    if cmd == "boot":
+        return boot()
+    if cmd == "grub":
+        return grub()
+    if cmd == "startpage":
+        return startpage("--restore" in sys.argv[2:])
     if cmd == "firefox":
         return firefox("--restore" in sys.argv[2:])
     if cmd == "discord":

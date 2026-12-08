@@ -16,3 +16,9 @@ apps/yazi/theme.toml
 apps/discord/merc.theme.css
 apps/discord/wal-colors.css
 hypr/gpu/
+boot/background-tile.png
+boot/grub/theme.txt
+boot/grub/background.png
+boot/grub/*.pf2
+firefox/start/index.html
+firefox/start/merc.cfg

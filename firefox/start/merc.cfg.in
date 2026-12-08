@@ -1,0 +1,8 @@
+// rendered to merc.cfg by `bin/merc build`. the first line of this file is skipped by firefox.
+// open the merc start page on new tabs; a setting alone cannot point new tabs at a file.
+try {
+  const { AboutNewTab } = ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs");
+  AboutNewTab.newTabURL = "file://{{root}}/firefox/start/index.html";
+} catch (e) {
+  Components.utils.reportError(e);
+}

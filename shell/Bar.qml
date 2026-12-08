@@ -29,10 +29,17 @@ PanelWindow {
         enabled: Ui.presenting
     }
 
+    // After login the screen is the bare wallpaper for a moment; the bar
+    // settles onto it instead of appearing at once.
+    property real shown: 0
+    NumberAnimation on shown { from: 0; to: 1; duration: 600; easing.type: Easing.OutCubic }
+
     Item {
         anchors.fill: parent
         anchors.leftMargin: Theme.barMargin
         anchors.rightMargin: Theme.barMargin
+        anchors.topMargin: (bar.shown - 1) * 6
+        opacity: bar.shown
 
         Row {
             id: left

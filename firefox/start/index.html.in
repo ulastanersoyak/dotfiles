@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- rendered to index.html by `bin/merc build`; set up by `bin/merc startpage`.
+     firefox's start page: the wallpaper under the same veil as the lock
+     screen, a clock and the date. nothing to click; the address bar does the rest. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>new tab</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: {{bg}} url("file://{{root}}/wallpaper/merc.png") center / cover no-repeat;
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+    overflow: hidden;
+  }
+  .veil { position: fixed; inset: 0; background: {{bg}}; opacity: 0.35; }
+  main {
+    position: fixed; left: 0; right: 0; top: 14vh;
+    text-align: center;
+    animation: arrive 600ms cubic-bezier(0.2, 0.9, 0.1, 1) both;
+  }
+  #clock { color: {{bright}}; font-size: min(19vh, 13vw); line-height: 1; letter-spacing: 0.02em; }
+  #date { color: {{fg}}; font-size: max(15px, 2.1vh); margin-top: 2.4vh; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+</style>
+</head>
+<body>
+<div class="veil"></div>
+<main>
+  <div id="clock"></div>
+  <div id="date"></div>
+</main>
+<script>
+  const two = n => String(n).padStart(2, "0");
+  function tick() {
+    const now = new Date();
+    document.getElementById("clock").textContent = two(now.getHours()) + ":" + two(now.getMinutes());
+    document.getElementById("date").textContent =
+      now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).toLowerCase();
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

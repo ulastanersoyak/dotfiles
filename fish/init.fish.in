@@ -28,20 +28,27 @@ set -g fish_pager_color_description brblack
 set -g fish_pager_color_progress brblack
 set -g fish_pager_color_selected_background --background={{slate.hex}}
 
-# directory  branch*  ›
+# ▍directory   branch ●  ›
+# a cream bar opens the line; the branch is muted with a mark when the tree
+# has changes; the arrow turns red after a failed command. the right side
+# shows how long the last command took when that was more than two seconds.
 function fish_prompt
     set -l last_status $status
 
-    set -l cwd (prompt_pwd -d 2)
+    set_color brwhite
+    echo -n '▍'
     set_color brwhite --bold
-    echo -n $cwd
+    echo -n (prompt_pwd -d 2)
     set_color normal
 
     set -l branch (command git symbolic-ref --short HEAD 2>/dev/null; or command git rev-parse --short HEAD 2>/dev/null)
     if test -n "$branch"
         set_color brblack
-        echo -n '  '(string sub -l 24 -- $branch)
-        command git diff-index --quiet HEAD -- 2>/dev/null; or echo -n '*'
+        echo -n '   '(string sub -l 24 -- $branch)
+        if not command git diff-index --quiet HEAD -- 2>/dev/null
+            set_color yellow
+            echo -n ' ●'
+        end
         set_color normal
     end
 
@@ -55,13 +62,22 @@ function fish_prompt
     if test $last_status -ne 0
         set_color red
     else
-        set_color brblack
+        set_color brwhite
     end
     echo -n '  › '
     set_color normal
 end
 
 function fish_right_prompt
+    test "$CMD_DURATION" -gt 2000 2>/dev/null; or return
+    set -l secs (math -s0 "$CMD_DURATION / 1000")
+    set_color brblack
+    if test $secs -ge 60
+        echo -n (math -s0 "$secs / 60")m(math -s0 "$secs % 60")s
+    else
+        echo -n {$secs}s
+    end
+    set_color normal
 end
 
 # Neovim with this setup's colourscheme on top of the existing config.

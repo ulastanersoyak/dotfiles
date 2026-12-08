@@ -1,0 +1,59 @@
+[Plymouth Theme]
+Name=merc
+Description=the merc wallpaper behind a small spinner.
+ModuleName=two-step
+
+[two-step]
+Font=JetBrains Mono 12
+TitleFont=JetBrains Mono 24
+ImageDir=/usr/share/plymouth/themes/merc
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.14
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.14
+HorizontalAlignment=.5
+VerticalAlignment=.05
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+ProgressBarBackgroundColor=0x606060
+ProgressBarForegroundColor=0xffffff
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=installing updates
+SubTitle=do not turn off the computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=upgrading system
+SubTitle=do not turn off the computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=upgrading firmware
+SubTitle=do not turn off the computer
+
+[system-reset]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=resetting system
+SubTitle=do not turn off the computer

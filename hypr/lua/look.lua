@@ -18,7 +18,8 @@ hl.config({
         gaps_out = 10,
         border_size = 1,
         col = {
-            active_border   = c.rgba("bright"),
+            -- the focused window's line runs from the cream to the taupe
+            active_border   = { colors = { c.rgba("bright"), c.rgba("taupe") }, angle = 45 },
             inactive_border = c.rgba("subtle"),
         },
         resize_on_border = true,
@@ -31,7 +32,19 @@ hl.config({
         rounding = 2,
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
-        shadow = { enabled = false },
+        -- windows that are not focused step back a little
+        dim_inactive = true,
+        dim_strength = 0.12,
+        -- a hard shadow, offset down and right with no blur, like a second
+        -- pass of a print. it stays inside the gap between windows.
+        shadow = {
+            enabled = true,
+            sharp   = true,
+            range   = 3,
+            offset  = { 3, 3 },
+            color          = c.rgba("slate"),
+            color_inactive = c.rgba("surface"),
+        },
         blur   = { enabled = false },
     },
     animations = { enabled = true },

@@ -3,13 +3,14 @@
 [main]
 shell=/usr/bin/fish -C "source {{root}}/fish/init.fish"
 font=JetBrainsMono Nerd Font:size=13
-pad=18x14 center
+pad=28x22 center
 selection-target=clipboard
 
 [cursor]
 style=beam
-beam-thickness=1.5
-blink=no
+beam-thickness=2
+blink=yes
+blink-rate=600
 
 [csd]
 preferred=none
