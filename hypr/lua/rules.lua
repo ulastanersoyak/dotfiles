@@ -11,6 +11,14 @@ hl.window_rule({
     no_focus = true,
 })
 
+-- The terminal is see-through, and a shadow is painted behind the whole
+-- window, so it would fill the terminal with the shadow's colour.
+hl.window_rule({
+    name = "see-through-terminal",
+    match = { class = "^(foot|footclient|shot)$" },
+    no_shadow = true,
+})
+
 hl.window_rule({
     name = "share-picker",
     match = { class = "hyprland-share-picker" },

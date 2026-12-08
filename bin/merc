@@ -272,8 +272,50 @@ def grub():
     return 0
 
 
+def firefox_chrome(restore):
+    """The interface style (firefox/chrome/userChrome.css): copied into the
+    profile as chrome/merc.css and pulled in by one @import line at the top of
+    chrome/userChrome.css, so a userChrome.css that is already there is kept.
+    Firefox only reads that folder when a setting is on; it goes in user.js."""
+    profile = firefox_profile()
+    if profile is None:
+        print("interface style: no firefox profile found, skipped")
+        return
+    chrome = profile / "chrome"
+    sheet, ours = chrome / "userChrome.css", chrome / "merc.css"
+    line = '@import url("merc.css");'
+    begin, end = "// merc interface style >>>", "// <<< merc interface style"
+    userjs = profile / "user.js"
+    js = userjs.read_text() if userjs.exists() else ""
+    js = re.sub(re.escape(begin) + r".*?" + re.escape(end) + r"\n?", "", js, flags=re.DOTALL)
+    css = sheet.read_text() if sheet.exists() else ""
+    css = "\n".join(l for l in css.splitlines() if l.strip() != line)
+    if restore:
+        ours.unlink(missing_ok=True)
+        if css.strip():
+            sheet.write_text(css + "\n")
+        else:
+            sheet.unlink(missing_ok=True)
+        if js.strip():
+            userjs.write_text(js)
+        else:
+            userjs.unlink(missing_ok=True)
+        print("interface style: removed (restart firefox)")
+        return
+    chrome.mkdir(exist_ok=True)
+    ours.write_text((ROOT / "firefox/chrome/userChrome.css").read_text())
+    sheet.write_text(line + "\n" + (css + "\n" if css.strip() else ""))
+    block = (f'{begin}\nuser_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n{end}\n')
+    userjs.write_text(js + ("" if js.endswith("\n") or not js else "\n") + block)
+    print(f"interface style: wrote {ours} (restart firefox to see it)")
+
+
 def firefox(restore):
     """Pywalfox reads ~/.cache/wal/colors.json, a file pywal owns.
+
+    Pywalfox takes its accents from fixed slots: 10 (bright green) and 13
+    (bright magenta). firefox/colors.json.in puts the cream and the taupe in
+    those two slots, so the browser's accents are the wallpaper's colours.
 
     The original is kept next to it the first time and put back by --restore.
     """
@@ -286,6 +328,7 @@ def firefox(restore):
             return 1
         backup.replace(live)
         print(f"restored {live}")
+        firefox_chrome(True)
     else:
         cache.mkdir(parents=True, exist_ok=True)
         if live.exists() and not backup.exists():
@@ -298,6 +341,7 @@ def firefox(restore):
         print("pywalfox update failed:", (r.stdout + r.stderr).strip())
         return 1
     print("told Firefox to update (the Pywalfox extension must be enabled)")
+    firefox_chrome(False)
     return 0
 
 

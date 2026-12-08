@@ -1,0 +1,153 @@
+/* rendered to userChrome.css by `bin/merc build`; copied into the firefox
+   profile by `bin/merc firefox`.
+
+   pywalfox colours the browser from the palette but derives its own shades,
+   which come out violet. this file sets the interface to the exact colours
+   of the bar: ink frame, one step up for the toolbar, the cream for the
+   active tab and focus, the taupe for highlights, near-square corners. */
+
+:root {
+  --merc-bg: {{bg}};
+  --merc-bg-alt: {{bg_alt}};
+  --merc-surface: {{surface}};
+  --merc-slate: {{slate}};
+  --merc-subtle: {{subtle}};
+  --merc-muted: {{muted}};
+  --merc-taupe: {{taupe}};
+  --merc-fg: {{fg}};
+  --merc-bright: {{bright}};
+
+  /* frame (tab strip) and toolbars */
+  --lwt-accent-color: var(--merc-bg) !important;
+  --lwt-accent-color-inactive: var(--merc-bg) !important;
+  --lwt-text-color: var(--merc-fg) !important;
+  --toolbox-bgcolor: var(--merc-bg) !important;
+  --toolbox-bgcolor-inactive: var(--merc-bg) !important;
+  --toolbox-textcolor: var(--merc-fg) !important;
+  --toolbox-textcolor-inactive: var(--merc-muted) !important;
+  --toolbar-bgcolor: var(--merc-bg-alt) !important;
+  --toolbar-color: var(--merc-fg) !important;
+  --toolbarbutton-icon-fill: var(--merc-fg) !important;
+  --toolbarbutton-icon-fill-attention: var(--merc-bright) !important;
+  --toolbarbutton-hover-background: var(--merc-surface) !important;
+  --toolbarbutton-active-background: var(--merc-slate) !important;
+  --chrome-content-separator-color: var(--merc-subtle) !important;
+  --tabs-navbar-separator-color: transparent !important;
+
+  /* tabs */
+  --tab-selected-bgcolor: var(--merc-bg-alt) !important;
+  --tab-selected-textcolor: var(--merc-bright) !important;
+  --tab-hover-background-color: var(--merc-bg-alt) !important;
+  --tab-loading-fill: var(--merc-taupe) !important;
+  --tab-border-radius: 2px !important;
+
+  /* address bar and other fields */
+  --toolbar-field-background-color: var(--merc-surface) !important;
+  --toolbar-field-color: var(--merc-fg) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-background-color: var(--merc-surface) !important;
+  --toolbar-field-focus-color: var(--merc-bright) !important;
+  --toolbar-field-focus-border-color: var(--merc-bright) !important;
+  --urlbar-box-bgcolor: var(--merc-bg-alt) !important;
+  --urlbar-box-hover-bgcolor: var(--merc-slate) !important;
+  --urlbar-box-text-color: var(--merc-fg) !important;
+  --urlbar-icon-fill-opacity: 0.8 !important;
+  --urlbarView-highlight-background: var(--merc-slate) !important;
+  --urlbarView-highlight-color: var(--merc-bright) !important;
+  --urlbarView-hover-background: var(--merc-bg-alt) !important;
+  --urlbarView-separator-color: var(--merc-subtle) !important;
+  --urlbarView-action-color: var(--merc-taupe) !important;
+  --urlbar-popup-url-color: var(--merc-taupe) !important;
+
+  /* menus and panels */
+  --arrowpanel-background: var(--merc-bg-alt) !important;
+  --arrowpanel-color: var(--merc-fg) !important;
+  --arrowpanel-border-color: var(--merc-subtle) !important;
+  --arrowpanel-border-radius: 2px !important;
+  --arrowpanel-menuitem-border-radius: 2px !important;
+  --panel-background: var(--merc-bg-alt) !important;
+  --panel-color: var(--merc-fg) !important;
+  --panel-border-color: var(--merc-subtle) !important;
+  --panel-border-radius: 2px !important;
+  --panel-item-hover-bgcolor: var(--merc-surface) !important;
+  --panel-item-active-bgcolor: var(--merc-slate) !important;
+  --panel-separator-color: var(--merc-subtle) !important;
+  --sidebar-background-color: var(--merc-bg-alt) !important;
+  --sidebar-text-color: var(--merc-fg) !important;
+  --sidebar-border-color: var(--merc-subtle) !important;
+
+  /* accents: focus rings, primary buttons, links in the interface */
+  --focus-outline-color: var(--merc-taupe) !important;
+  --color-accent-primary: var(--merc-taupe) !important;
+  --color-accent-primary-hover: var(--merc-fg) !important;
+  --color-accent-primary-active: var(--merc-bright) !important;
+  --button-background-color-primary: var(--merc-taupe) !important;
+  --button-background-color-primary-hover: var(--merc-fg) !important;
+  --button-background-color-primary-active: var(--merc-bright) !important;
+  --button-text-color-primary: var(--merc-bg) !important;
+  --link-color: var(--merc-taupe) !important;
+  --attention-dot-color: var(--merc-bright) !important;
+
+  /* near-square corners, as everywhere else in the setup */
+  --toolbarbutton-border-radius: 2px !important;
+  --border-radius-small: 2px !important;
+  --border-radius-medium: 2px !important;
+  --urlbar-container-border-radius: 2px !important;
+}
+
+/* the active tab: one step up, cream text, a cream line under it */
+.tabbrowser-tab .tab-background {
+  border-radius: 2px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.tabbrowser-tab:is([selected], [visuallyselected], [multiselected]) .tab-background {
+  background: var(--merc-bg-alt) !important;
+  box-shadow: inset 0 -1px 0 var(--merc-bright) !important;
+}
+.tabbrowser-tab:not([selected], [visuallyselected]) .tab-label {
+  color: var(--merc-muted) !important;
+}
+.tabbrowser-tab:not([selected], [visuallyselected]):hover .tab-label {
+  color: var(--merc-fg) !important;
+}
+
+/* the address bar: a plate with a thin line, cream when it has focus */
+#urlbar-background, .urlbar-background, #searchbar {
+  background-color: var(--merc-surface) !important;
+  border: 1px solid var(--merc-subtle) !important;
+  border-radius: 2px !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+#urlbar:is([focused], [open]) > #urlbar-background,
+#urlbar:is([focused], [open]) > .urlbar-background,
+.urlbar:is([focused], [open]) > .urlbar-background {
+  border-color: var(--merc-bright) !important;
+}
+#urlbar-input::selection, .urlbar-input::selection {
+  background-color: var(--merc-slate) !important;
+  color: var(--merc-bright) !important;
+}
+
+/* toolbars sit flat on each other, with one thin line under the last */
+#navigator-toolbox {
+  background: var(--merc-bg) !important;
+  border-bottom: 1px solid var(--merc-subtle) !important;
+}
+#titlebar, #TabsToolbar { background: var(--merc-bg) !important; color: var(--merc-fg) !important; }
+#nav-bar, #PersonalToolbar { background-color: var(--merc-bg-alt) !important; box-shadow: none !important; border: 0 !important; }
+#PersonalToolbar .bookmark-item { color: var(--merc-fg) !important; border-radius: 2px !important; }
+#PersonalToolbar .bookmark-item:hover { background-color: var(--merc-surface) !important; color: var(--merc-bright) !important; }
+
+/* menus */
+menupopup, panel {
+  --panel-background: var(--merc-bg-alt) !important;
+  --panel-color: var(--merc-fg) !important;
+  --panel-border-color: var(--merc-subtle) !important;
+  --panel-border-radius: 2px !important;
+}
+menu:is([_moz-menuactive], :hover), menuitem:is([_moz-menuactive], :hover) {
+  background-color: var(--merc-slate) !important;
+  color: var(--merc-bright) !important;
+}

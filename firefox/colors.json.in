@@ -17,10 +17,10 @@
         "color7": "{{fg}}",
         "color8": "{{muted}}",
         "color9": "{{ansi.bright_red}}",
-        "color10": "{{ansi.bright_green}}",
+        "color10": "{{bright}}",
         "color11": "{{ansi.bright_yellow}}",
         "color12": "{{ansi.bright_blue}}",
-        "color13": "{{ansi.bright_magenta}}",
+        "color13": "{{taupe}}",
         "color14": "{{ansi.bright_cyan}}",
         "color15": "{{bright}}"
     }

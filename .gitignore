@@ -22,3 +22,4 @@ boot/grub/background.png
 boot/grub/*.pf2
 firefox/start/index.html
 firefox/start/merc.cfg
+firefox/chrome/userChrome.css
