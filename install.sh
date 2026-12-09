@@ -6,6 +6,7 @@
 #   ./install.sh --boot     the same, and put the wallpaper on the boot screen and boot menu
 #   ./install.sh --no-dev   skip the programming tools (compilers, rust, neovim plugins)
 #   ./install.sh --no-spotify  skip spotify and its theme
+#   ./install.sh --fans     also fan control for this laptop (a patched driver, see fans/)
 #
 # safe to run again: every step checks what is already there. a config that
 # is in the way is moved aside to <name>.before-merc first; the shared app
@@ -17,6 +18,7 @@ root="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 login=0
 boot=0
 spotify=1
+fans=0
 dev=1
 for arg in "$@"; do
     case "$arg" in
@@ -24,7 +26,8 @@ for arg in "$@"; do
         --boot) boot=1 ;;
         --no-dev) dev=0 ;;
         --no-spotify) spotify=0 ;;
-        -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --fans) fans=1 ;;
+        -h | --help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -178,6 +181,12 @@ if [ "$boot" -eq 1 ]; then
     sudo sed -i -e '/^GRUB_THEME=/d' -e 's/^GRUB_TERMINAL_OUTPUT=.*/GRUB_TERMINAL_OUTPUT="gfxterm"/' /etc/default/grub
     echo 'GRUB_THEME="/boot/grub2/themes/merc/theme.txt"' | sudo tee -a /etc/default/grub >/dev/null
     sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+fi
+
+# --------------------------------------------------------------- fan control
+if [ "$fans" -eq 1 ]; then
+    say "fan control (driver for the clevo firmware, rebuilt for each kernel)"
+    sudo "$root/fans/install.sh"
 fi
 
 # ------------------------------------------------------------ neovim plugins

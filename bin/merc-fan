@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""merc-fan: read and set this laptop's fans through the tuxedo_io driver.
+
+  merc-fan status        one line of json: fans (speed in percent, sensor
+                         temperature), mode ("auto" or a percent)
+  merc-fan auto          give the fans back to the firmware
+  merc-fan set <0-100>   run every fan at this speed
+
+The firmware takes over again on its own after suspend or a restart. Speeds
+between 1 and 24 percent are rounded by the driver: half of that or less is
+off, the rest becomes 25. Needs /dev/tuxedo_io (see fans/ in the repo).
+"""
+import array
+import fcntl
+import json
+import os
+import sys
+from pathlib import Path
+
+DEVICE = "/dev/tuxedo_io"
+STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "merc/fan-mode"
+
+
+def ioc(direction, kind, number):
+    # _IOR / _IOW with an int32_t* argument, as tuxedo_io_ioctl.h declares them
+    return (direction << 30) | (8 << 16) | (kind << 8) | number
+
+
+R_HWCHECK_CL = ioc(2, 0xEC, 0x05)
+R_CL_FANINFO = [ioc(2, 0xED, 0x10), ioc(2, 0xED, 0x11), ioc(2, 0xED, 0x12)]
+W_CL_FANSPEED = ioc(1, 0xEE, 0x10)
+W_CL_FANAUTO = ioc(1, 0xEE, 0x11)
+
+
+def call(fd, request, value=0):
+    buf = array.array("i", [value])
+    fcntl.ioctl(fd, request, buf, True)
+    return buf[0]
+
+
+def status(fd):
+    fans = []
+    for i, req in enumerate(R_CL_FANINFO[:2]):
+        raw = call(fd, req)
+        duty, temp = raw & 0xFF, (raw >> 16) & 0xFF
+        fans.append({"name": f"fan {i + 1}", "percent": round(duty * 100 / 255), "temp": temp})
+    mode = STATE.read_text().strip() if STATE.exists() else "auto"
+    return {"available": True, "fans": fans, "mode": mode}
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    try:
+        fd = os.open(DEVICE, os.O_RDWR)
+    except OSError as e:
+        if cmd == "status":
+            print(json.dumps({"available": False, "reason": e.strerror}))
+            return 0
+        print(f"merc-fan: cannot open {DEVICE}: {e.strerror}", file=sys.stderr)
+        return 1
+    try:
+        if call(fd, R_HWCHECK_CL) != 1:
+            print(json.dumps({"available": False, "reason": "no clevo interface"}))
+            return 0 if cmd == "status" else 1
+        if cmd == "status":
+            print(json.dumps(status(fd)))
+        elif cmd == "auto":
+            call(fd, W_CL_FANAUTO, 0xF)
+            STATE.parent.mkdir(parents=True, exist_ok=True)
+            STATE.write_text("auto\n")
+        elif cmd == "set" and len(sys.argv) > 2 and sys.argv[2].isdigit():
+            percent = max(0, min(100, int(sys.argv[2])))
+            duty = round(percent * 255 / 100)
+            call(fd, W_CL_FANSPEED, duty | duty << 8 | duty << 16)
+            STATE.parent.mkdir(parents=True, exist_ok=True)
+            STATE.write_text(f"{percent}\n")
+        else:
+            print(__doc__.strip())
+            return 1
+    finally:
+        os.close(fd)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

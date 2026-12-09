@@ -30,7 +30,7 @@ on a fresh fedora install:
 ```sh
 sudo dnf install -y git
 git clone git@github.com:ulastanersoyak/dotfiles.git ~/merc
-~/merc/install.sh            # add --login for the themed sddm login screen, --boot for the boot screen and boot menu
+~/merc/install.sh            # add --login for the themed sddm login screen, --boot for the boot screen and boot menu, --fans for fan control
 ```
 
 it enables the two copr repositories hyprland and quickshell come from,
@@ -105,7 +105,7 @@ is what clangd reads; `:CompileDb` records one for plain makefile projects.
 
 workspaces and window title on the left; previous / play / next, a sound wave
 and the track in the middle; notifications, screens, keyboard layout, cpu,
-gpu, disk, network traffic, bluetooth, volume, battery and clock on the right.
+gpu, fans, disk, network traffic, bluetooth, volume, battery and clock on the right.
 most items open a panel when clicked.
 
 ## hardware
@@ -115,6 +115,23 @@ this is written for one laptop: intel graphics driving the built-in screen
 card stays asleep unless the gpu panel says otherwise and the laptop is on
 power. on other hardware, `hypr/lua/monitors.lua` and `hypr/lua/env.lua` are
 the files to change.
+
+### fans
+
+the laptop is a monster tulpar t6, a clevo board. its firmware drives the
+fans, and tuxedo's driver for clevo laptops can set them, but it refuses to
+load on anything that isn't a tuxedo laptop. `fans/monster.patch` adds
+monster to the list it accepts and changes nothing else.
+
+```
+sudo fans/install.sh            # build it with dkms (rebuilt for each kernel) and load it
+sudo fans/install.sh --remove   # take it out again
+```
+
+after that the fans panel on the bar switches between automatic and a fixed
+speed (`bin/merc-fan` does the work). on a fixed speed the firmware takes the
+fans back above 92°c (processor) or 87°c (graphics card), and after suspend
+or a restart.
 
 ## credits
 

@@ -12,6 +12,7 @@ PanelWindow {
         wifi: "PanelWifi.qml",
         bluetooth: "PanelBluetooth.qml",
         gpu: "PanelGpu.qml",
+        fans: "PanelFans.qml",
         audio: "PanelAudio.qml",
         media: "PanelMedia.qml",
         power: "PanelPower.qml",

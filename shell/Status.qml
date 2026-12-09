@@ -90,6 +90,16 @@ Row {
         valueColor: Gpu.awake && UPower.onBattery ? Theme.red : Theme.fg
     }
 
+    // ----------------------------------------------------------------- fans
+    // The faster fan; yellow when it is running hard.
+    Stat {
+        name: "fan"
+        panel: "fans"
+        visible: Fans.present && root.level < 2
+        value: Fans.fastest > 0 ? Fans.short(Fans.fastest) : "off"
+        valueColor: Fans.fastest >= 4000 ? Theme.yellow : Fans.fastest > 0 ? Theme.fg : Theme.muted
+    }
+
     // ----------------------------------------------------------------- disk
     // free, then used/total, in GB. Narrower bars keep only the free space.
     Stat {
