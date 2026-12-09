@@ -1,0 +1,9 @@
+# Rendered to config by `bin/merc build`; apps/bin/imv points imv at it.
+# The image on ink, and the overlay (press i) in the bar's font and colours.
+[options]
+background = {{bg.hex}}
+overlay_font = JetBrainsMono Nerd Font:12
+overlay_text_color = {{fg.hex}}
+overlay_text_alpha = ff
+overlay_background_color = {{bg_alt.hex}}
+overlay_background_alpha = e6

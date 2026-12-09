@@ -5,22 +5,26 @@
 #   ./install.sh --login    the same, and make sddm with the merc theme the login screen
 #   ./install.sh --boot     the same, and put the wallpaper on the boot screen and boot menu
 #   ./install.sh --no-dev   skip the programming tools (compilers, rust, neovim plugins)
+#   ./install.sh --no-spotify  skip spotify and its theme
 #
-# safe to run again: every step checks what is already there. nothing in
-# ~/.config is overwritten; a config that is in the way is moved aside to
-# <name>.before-merc first.
+# safe to run again: every step checks what is already there. a config that
+# is in the way is moved aside to <name>.before-merc first; the shared app
+# settings `merc apps` changes are saved first and put back by
+# `merc apps --restore`.
 set -euo pipefail
 
 root="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 login=0
 boot=0
+spotify=1
 dev=1
 for arg in "$@"; do
     case "$arg" in
         --login) login=1 ;;
         --boot) boot=1 ;;
         --no-dev) dev=0 ;;
-        -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --no-spotify) spotify=0 ;;
+        -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -47,10 +51,10 @@ desktop=(
     brightnessctl playerctl jq
     pipewire pipewire-pulseaudio pipewire-utils wireplumber
     NetworkManager-wifi bluez upower polkit-kde
-    btop fastfetch zathura zathura-pdf-mupdf firefox
+    btop fastfetch zathura zathura-pdf-mupdf firefox imv mpv
     eza zoxide bat ripgrep fd-find
     jetbrains-mono-fonts fontconfig
-    git curl unzip tar xz python3
+    git curl unzip tar xz python3 flatpak
     plasma-workspace breeze-gtk      # `merc apps`: colours for qt/kde and gtk programs
     papirus-icon-theme               # `merc apps`: the folder icons are redrawn from it
     ImageMagick                      # the picture logo in fastfetch, boot pictures
@@ -103,6 +107,23 @@ if [ "$dev" -eq 1 ] && ! [ -x "$HOME/.cargo/bin/cargo" ]; then
 fi
 if [ "$dev" -eq 1 ] && [ -x "$HOME/.cargo/bin/rustup" ]; then
     "$HOME/.cargo/bin/rustup" component add rust-analyzer rust-src >/dev/null 2>&1 || true
+fi
+
+# spotify as a user flatpak: spicetify, which themes it, has to be able to
+# write to spotify's own files, and a system-wide install is root's.
+if [ "$spotify" -eq 1 ]; then
+    say "spotify"
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user -y --noninteractive flathub com.spotify.Client
+    if [ ! -x "$HOME/.spicetify/spicetify" ]; then
+        say "spicetify (themes spotify)"
+        tag="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/spicetify/cli/releases/latest)"
+        tag="${tag##*/}"
+        fetch "https://github.com/spicetify/cli/releases/download/$tag/spicetify-${tag#v}-linux-amd64.tar.gz" "$tmp/spicetify.tar.gz"
+        mkdir -p "$HOME/.spicetify"
+        tar -xzf "$tmp/spicetify.tar.gz" -C "$HOME/.spicetify"
+        chmod +x "$HOME/.spicetify/spicetify"
+    fi
 fi
 
 # -------------------------------------------------------------------- links
@@ -168,6 +189,17 @@ if [ "$dev" -eq 1 ]; then
         -c 'MasonToolsInstallSync' -c 'qa' || true
 fi
 
+# ------------------------------------------------------- the rest of the apps
+# colours, folder icons, one cursor everywhere and which program opens which
+# file; everything it changes is saved first (merc apps --restore undoes it).
+say "apps: colours, icons, cursor, default programs"
+"$root/bin/merc" apps || true
+[ -d "$HOME/.var/app/dev.vencord.Vesktop" ] && { "$root/bin/merc" discord || true; }
+# firefox and spotify make their settings on first start; theme them now if
+# they already have, otherwise the closing notes say what to run.
+"$root/bin/merc" startpage >/dev/null 2>&1 || true
+[ "$spotify" -eq 1 ] && { "$root/bin/merc" spotify >/dev/null 2>&1 || true; }
+
 say "check"
 "$root/bin/merc" check || true
 
@@ -178,11 +210,14 @@ done. log out and pick "Hyprland (merc)" on the login screen.
   super + enter   terminal            super + a       launcher
   super + slash   every shortcut      super + l       lock
 
-optional, each with --restore to undo:
-  $root/bin/merc firefox    colours for firefox (needs the pywalfox extension)
-  $root/bin/merc apps       colours and folder icons for qt/kde and gtk programs
+already done: colours, icons, cursor and default programs for every app
+(undo with: $root/bin/merc apps --restore).
+
+after starting each program once, run (each with --restore to undo):
+  $root/bin/merc firefox    colours and interface style for firefox (needs the pywalfox extension)
   $root/bin/merc startpage  the wallpaper and a clock as firefox's start page
-  $root/bin/merc discord    theme for betterdiscord
+  $root/bin/merc spotify    theme for spotify (open and close spotify first)
+  $root/bin/merc discord    theme for betterdiscord and vesktop
 
 not handled here: the nvidia driver (rpmfusion: akmod-nvidia). without it the
 setup runs on the built-in graphics and the hdmi port wired to the nvidia card

@@ -1,0 +1,16 @@
+# Rendered to mpv.conf by `bin/merc build`; apps/bin/mpv starts mpv with
+# this folder as its config, so ~/.config/mpv is left alone.
+# Video on ink; the on-screen text and bars in the bar's font and colours.
+background-color = "{{bg}}"
+osd-font = "JetBrainsMono Nerd Font"
+osd-font-size = 28
+osd-color = "{{bright}}"
+osd-border-color = "{{bg}}"
+osd-border-size = 2
+osd-shadow-offset = 0
+osd-bar-h = 1.2
+osd-bar-border-size = 0
+sub-font = "JetBrainsMono Nerd Font"
+sub-color = "{{bright}}"
+sub-border-color = "{{bg}}"
+keep-open = yes

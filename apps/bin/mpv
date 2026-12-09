@@ -1,0 +1,4 @@
+#!/bin/sh
+# mpv (video and audio) with this setup's colours.
+MERC_APPS="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+exec /usr/bin/mpv --config-dir="$MERC_APPS/mpv" "$@"

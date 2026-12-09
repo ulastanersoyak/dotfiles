@@ -1,0 +1,17 @@
+/* installed by `bin/merc spotify` next to color.ini.
+   near-square corners and the bar's font, as everywhere else in the setup. */
+:root {
+  --border-radius-1: 2px;
+  --border-radius-2: 2px;
+  --border-radius-3: 2px;
+}
+body, button, input {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important;
+}
+.main-card-card, .main-image-image, .main-coverSlotExpanded-container img,
+.encore-text, [class*="Card"], img { border-radius: 2px !important; }
+/* the play button: cream on ink instead of spotify green */
+.main-playButton-PlayButton button, button[data-testid="play-button"] > span {
+  background-color: var(--spice-button) !important;
+  color: var(--spice-main) !important;
+}

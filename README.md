@@ -18,7 +18,7 @@ touch `~/.config/hypr` or any other setup already on the machine.
 - `nvim/`: the whole neovim config; `~/.config/nvim` is a link to it
 - `login/`: sddm login screen that matches the lock screen
 - `boot/`: boot screen (plymouth) with the wallpaper behind a small spinner, and a boot menu (grub) theme
-- `apps/`: zathura, btop, fastfetch, yazi and discord themes
+- `apps/`: zathura, btop, fastfetch, yazi, imv, mpv, discord and spotify themes
 - `firefox/`, `share/`: pywalfox colours, kde colour scheme
 - `wallpaper/merc.png`: the wallpaper the palette comes from
 - `install.sh`: sets all of it up on a fresh fedora install
@@ -60,8 +60,9 @@ can be undone:
 
 ```sh
 bin/merc firefox    # pywalfox            (--restore)
-bin/merc apps       # qt/kde and gtk apps, and folder icons in the palette (--restore)
-bin/merc discord    # betterdiscord theme (--restore)
+bin/merc apps       # qt/kde and gtk apps, folder icons, one cursor everywhere, default apps (--restore)
+bin/merc discord    # betterdiscord and vesktop theme (--restore)
+bin/merc spotify    # spotify theme through spicetify (--restore)
 ```
 
 to change a colour, edit `palette.toml` and run `bin/merc build`.

@@ -9,6 +9,7 @@
   merc boot      print the commands that put the wallpaper on the boot screen
   merc grub      print the commands that theme the boot menu (grub)
   merc startpage make the wallpaper and a clock firefox's start page
+  merc spotify   theme spotify (needs spicetify; --restore to undo)
   merc firefox   recolour Firefox through Pywalfox (--restore puts it back)
   merc apps      recolour Qt/KDE and GTK applications (--restore puts it back)
   merc discord   write the pywal-discord theme for BetterDiscord (--restore removes it)
@@ -272,6 +273,66 @@ def grub():
     return 0
 
 
+def spotify(restore):
+    """Spotify (the flatpak) themed through spicetify, which patches the
+    app's own files; spicetify keeps a backup and `spicetify restore` puts
+    the original back. spicetify itself is not installed by this command."""
+    import shutil
+    tool = shutil.which("spicetify") or str(Path.home() / ".spicetify/spicetify")
+    if not Path(tool).exists():
+        print("spicetify is not installed. install it with:\n")
+        print("  curl -fsSL https://raw.githubusercontent.com/spicetify/cli/main/install.sh | sh\n")
+        print("then run this again.")
+        return 1
+
+    def run(*args):
+        r = subprocess.run([tool, *args], capture_output=True, text=True)
+        out = (r.stdout + r.stderr).strip()
+        if r.returncode != 0:
+            print(f"spicetify {' '.join(args)} failed:\n{out}")
+        return r.returncode == 0
+
+    if restore:
+        ok = run("restore")
+        run("config", "current_theme", "", "color_scheme", "")
+        print("spotify is back to how it was" if ok else "")
+        return 0 if ok else 1
+
+    app = None
+    for base in (Path.home() / ".local/share/flatpak", Path("/var/lib/flatpak")):
+        candidate = base / "app/com.spotify.Client/x86_64/stable/active/files/extra/share/spotify"
+        if candidate.is_dir():
+            app = candidate
+    prefs = Path.home() / ".var/app/com.spotify.Client/config/spotify/prefs"
+    if app is None:
+        print("spotify (flatpak com.spotify.Client) is not installed")
+        return 1
+    if not prefs.exists():
+        print("start spotify once (it creates its settings file), close it, then run this again")
+        return 1
+    if not os.access(app, os.W_OK):
+        print(f"spicetify needs to write to {app}; install spotify with --user")
+        return 1
+    # spicetify can print warnings before the path, so take the last line
+    # that is an existing folder
+    r = subprocess.run([tool, "path", "userdata"], capture_output=True, text=True)
+    lines = [l.strip() for l in r.stdout.splitlines() if l.strip().startswith("/")]
+    userdata = Path(lines[-1]) if lines and Path(lines[-1]).is_dir() else Path.home() / ".config/spicetify"
+    theme = userdata / "Themes/merc"
+    theme.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "apps/spotify/color.ini", theme / "color.ini")
+    shutil.copy2(ROOT / "apps/spotify/user.css", theme / "user.css")
+    if not run("config", "spotify_path", str(app), "prefs_path", str(prefs),
+               "current_theme", "merc", "color_scheme", "merc",
+               "inject_css", "1", "replace_colors", "1"):
+        return 1
+    # the first time there is no backup yet; later only re-apply
+    if not (run("apply") or (run("backup") and run("apply"))):
+        return 1
+    print("spotify themed (restart it if it was open)")
+    return 0
+
+
 def firefox_chrome(restore):
     """The interface style (firefox/chrome/userChrome.css): copied into the
     profile as chrome/merc.css and pulled in by one @import line at the top of
@@ -478,6 +539,158 @@ def icons(home, colours):
     return "merc"
 
 
+CURSOR = "Bibata-Modern-Classic"
+
+# file type -> the merc program that opens it (see openers() in consistency)
+MIME = {
+    "text": ["text/plain", "text/markdown", "text/x-python", "text/x-lua", "text/x-csrc",
+             "text/x-chdr", "text/x-c++src", "text/x-c++hdr", "text/x-cmake", "text/x-makefile",
+             "text/x-rust", "text/csv", "application/json", "application/x-shellscript",
+             "application/toml", "application/x-yaml", "application/xml"],
+    "files": ["inode/directory"],
+    "pdf": ["application/pdf", "application/epub+zip"],
+    "image": ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff",
+              "image/svg+xml"],
+    "video": ["video/mp4", "video/webm", "video/x-matroska", "video/quicktime", "audio/mpeg",
+              "audio/flac", "audio/ogg", "audio/x-wav"],
+}
+
+
+def consistency(home, backup, restore):
+    """The same cursor and the merc programs everywhere.
+
+    - cursor: GTK's own settings files, the fallback cursor theme
+      (~/.local/share/icons/default), KDE's mouse settings and flatpak apps,
+      which cannot see ~/.local/share/icons without being allowed to;
+    - opening files: ~/.config/mimeapps.list points at small launchers for
+      neovim, yazi, zathura, imv and mpv, each with this setup's colours.
+    Everything changed is saved in the backup folder first."""
+    import shutil
+    apps_dir = home / ".local/share/applications"
+    default_cursor = home / ".local/share/icons/default"
+    mimeapps = home / ".config/mimeapps.list"
+    flatpak_saved = backup / "flatpak-overrides"
+
+    if restore:
+        for name in ("text", "files", "pdf", "image", "video"):
+            (apps_dir / f"merc-{name}.desktop").unlink(missing_ok=True)
+        if (backup / "created-default-cursor").exists():
+            shutil.rmtree(default_cursor, ignore_errors=True)
+            (backup / "created-default-cursor").unlink()
+        if (backup / "mimeapps.list").exists():
+            shutil.copy2(backup / "mimeapps.list", mimeapps)
+            print(f"restored {mimeapps}")
+        if (backup / "kcminputrc").exists():
+            shutil.copy2(backup / "kcminputrc", home / ".config/kcminputrc")
+        elif (backup / "created-kcminputrc").exists():
+            (home / ".config/kcminputrc").unlink(missing_ok=True)
+            (backup / "created-kcminputrc").unlink()
+        if flatpak_saved.exists() and shutil.which("flatpak"):
+            if not flatpak_saved.read_text().strip():
+                subprocess.run(["flatpak", "override", "--user", "--reset"])
+                print("flatpak: overrides removed")
+            else:
+                print("flatpak: there were overrides before; check `flatpak override --user --show`")
+            flatpak_saved.unlink()
+        return
+
+    # -- cursor
+    for ini in (home / ".config/gtk-3.0/settings.ini", home / ".config/gtk-4.0/settings.ini"):
+        if not ini.exists():
+            continue
+        text = ini.read_text()
+        for key, value in (("gtk-cursor-theme-name", CURSOR), ("gtk-cursor-theme-size", "24"),
+                           ("gtk-icon-theme-name", "merc")):
+            if re.search(rf"^{key}=", text, re.M):
+                text = re.sub(rf"^{key}=.*$", f"{key}={value}", text, flags=re.M)
+            else:
+                text = text.rstrip("\n") + f"\n{key}={value}\n"
+        ini.write_text(text)
+    if not default_cursor.exists():
+        default_cursor.mkdir(parents=True)
+        (backup / "created-default-cursor").write_text("")
+    (default_cursor / "index.theme").write_text(f"[Icon Theme]\nName=default\nInherits={CURSOR}\n")
+    kcm = home / ".config/kcminputrc"
+    if kcm.exists() and not (backup / "kcminputrc").exists():
+        shutil.copy2(kcm, backup / "kcminputrc")
+    elif not kcm.exists():
+        (backup / "created-kcminputrc").write_text("")
+    for key, value in (("cursorTheme", CURSOR), ("cursorSize", "24")):
+        try:
+            subprocess.run(["kwriteconfig6", "--file", "kcminputrc", "--group", "Mouse",
+                            "--key", key, value], capture_output=True)
+        except FileNotFoundError:
+            break
+    if shutil.which("flatpak"):
+        if not flatpak_saved.exists():
+            r = subprocess.run(["flatpak", "override", "--user", "--show"], capture_output=True, text=True)
+            flatpak_saved.write_text(r.stdout)
+        icons = str(home / ".local/share/icons")
+        subprocess.run(["flatpak", "override", "--user", f"--filesystem={icons}:ro",
+                        f"--env=XCURSOR_THEME={CURSOR}", "--env=XCURSOR_SIZE=24",
+                        f"--env=XCURSOR_PATH={icons}:/usr/share/icons"])
+    print(f"cursor: {CURSOR} for gtk, kde, flatpak apps and the fallback theme")
+
+    # -- which program opens what
+    term = f"foot -c {ROOT}/foot/foot.ini"
+    launchers = {
+        "text":  ("neovim", f"{term} nvim %F"),
+        "files": ("yazi", f"{term} yazi %f"),
+        "pdf":   ("zathura", f"{ROOT}/apps/bin/zathura %f"),
+        "image": ("imv", f"{ROOT}/apps/bin/imv %F"),
+        "video": ("mpv", f"{ROOT}/apps/bin/mpv %F"),
+    }
+    needs = {"text": "nvim", "files": "yazi", "pdf": "zathura", "image": "imv", "video": "mpv"}
+    apps_dir.mkdir(parents=True, exist_ok=True)
+    # look for the programs themselves, not this setup's wrappers in apps/bin
+    path = os.pathsep.join(d for d in os.environ.get("PATH", "").split(os.pathsep)
+                           if Path(d).resolve() != (ROOT / "apps/bin").resolve())
+    path += os.pathsep + str(home / ".local/bin")
+    chosen, missing = {}, []
+    for name, (label, cmd) in launchers.items():
+        if not shutil.which(needs[name], path=path):
+            missing.append(needs[name])
+            (apps_dir / f"merc-{name}.desktop").unlink(missing_ok=True)
+            continue
+        (apps_dir / f"merc-{name}.desktop").write_text(
+            "[Desktop Entry]\nType=Application\n"
+            f"Name={label} (merc)\nExec={cmd}\nTerminal=false\nNoDisplay=true\n"
+            f"MimeType={';'.join(MIME[name])};\n")
+        for mime in MIME[name]:
+            chosen[mime] = f"merc-{name}.desktop"
+    if mimeapps.exists() and not (backup / "mimeapps.list").exists():
+        shutil.copy2(mimeapps, backup / "mimeapps.list")
+    import configparser
+    cfg = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+    cfg.optionxform = str
+    if mimeapps.exists():
+        cfg.read(mimeapps)
+    if not cfg.has_section("Default Applications"):
+        cfg.add_section("Default Applications")
+    for mime, entry in chosen.items():
+        cfg["Default Applications"][mime] = entry
+    # a type whose program is missing goes back to what it was before
+    before = configparser.ConfigParser(interpolation=None, delimiters=("=",))
+    before.optionxform = str
+    before.read(backup / "mimeapps.list")
+    for name in launchers:
+        if needs[name] not in missing:
+            continue
+        for mime in MIME[name]:
+            old = before.get("Default Applications", mime, fallback=None)
+            if old:
+                cfg["Default Applications"][mime] = old
+            else:
+                cfg.remove_option("Default Applications", mime)
+    with open(mimeapps, "w") as f:
+        cfg.write(f, space_around_delimiters=False)
+    subprocess.run(["update-desktop-database", "-q", str(apps_dir)], capture_output=True)
+    print(f"files: {len(chosen)} file types open in neovim, yazi, zathura, imv and mpv")
+    if missing:
+        print(f"files: not installed, so left as they were: {', '.join(missing)}"
+              f" (sudo dnf install {' '.join(missing)})")
+
+
 def apps(restore):
     """Qt/KDE and GTK applications read their colours from ~/.config, which
     both this setup and the previous setup share. The files are copied aside
@@ -487,7 +700,9 @@ def apps(restore):
     backup = home / ".local/state/merc/apps-backup"
     targets = [home / ".config/kdeglobals",
                home / ".config/gtk-3.0/colors.css",
-               home / ".config/gtk-4.0/colors.css"]
+               home / ".config/gtk-4.0/colors.css",
+               home / ".config/gtk-3.0/settings.ini",
+               home / ".config/gtk-4.0/settings.ini"]
 
     if restore:
         if not backup.exists():
@@ -503,6 +718,11 @@ def apps(restore):
             subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "icon-theme",
                             saved.read_text().strip()])
             print(f"restored the icon theme ({saved.read_text().strip()})")
+        for ini in ("gtk-3.0/settings.ini", "gtk-4.0/settings.ini"):
+            if (backup / ini).exists():
+                shutil.copy2(backup / ini, home / ".config" / ini)
+                print(f"restored {home / '.config' / ini}")
+        consistency(home, backup, True)
         print("applications pick the colours up when they are next started")
         return 0
 
@@ -520,7 +740,7 @@ def apps(restore):
     print("Qt/KDE:", "applied" if r.returncode == 0 else "FAILED " + (r.stdout + r.stderr).strip())
 
     colours = load_palette()
-    for t in targets[1:]:
+    for t in targets[1:3]:
         if not t.exists():
             continue
         lines = []
@@ -547,6 +767,7 @@ def apps(restore):
         except FileNotFoundError:
             pass
         print(f"icons: theme set to {theme}")
+    consistency(home, backup, False)
     print("applications pick the colours up when they are next started")
     return 0
 
@@ -557,9 +778,29 @@ def discord(restore):
     BetterDiscord looks for themes. BetterDiscord itself is not installed by
     this command; without it the official Discord app ignores the file."""
     theme = Path.home() / ".config/BetterDiscord/themes/pywal-discord-default.theme.css"
+    # Vesktop (Discord with Vencord, here as a flatpak) reads themes from its
+    # own folder and lists the switched-on ones in settings/settings.json.
+    vesktop = Path.home() / ".var/app/dev.vencord.Vesktop/config/vesktop"
+    vtheme, vsettings = vesktop / "themes/merc.theme.css", vesktop / "settings/settings.json"
+
+    def vesktop_enable(on):
+        if not vsettings.exists():
+            return
+        import json
+        data = json.loads(vsettings.read_text())
+        enabled = [t for t in data.get("enabledThemes", []) if t != vtheme.name]
+        if on:
+            enabled.append(vtheme.name)
+        data["enabledThemes"] = enabled
+        vsettings.write_text(json.dumps(data, indent=4))
+
     if restore:
         theme.unlink(missing_ok=True)
         print(f"removed {theme}")
+        if vtheme.exists():
+            vtheme.unlink()
+            vesktop_enable(False)
+            print(f"removed {vtheme}")
         return 0
     # Put together the way pywal-discord's own script does it:
     # header (with the theme's name in it), colours, rules.
@@ -577,12 +818,18 @@ def discord(restore):
                      + "\n/* ---- current Discord (added on top) ---- */\n" + current)
     print(f"wrote {theme}")
     print("in Discord with BetterDiscord: Settings > Themes > switch on Pywal-Discord-default")
+    if vesktop.exists():
+        vtheme.parent.mkdir(parents=True, exist_ok=True)
+        vtheme.write_text(theme.read_text().replace("@name Pywal-Discord-default", "@name merc"))
+        vesktop_enable(True)
+        print(f"wrote {vtheme} and switched it on (restart Vesktop; quit it first if it is open,")
+        print("or it writes its old settings back)")
     return 0
 
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("build", "test", "check", "session", "login", "boot", "grub", "startpage", "firefox", "apps", "discord"):
+    if cmd not in ("build", "test", "check", "session", "login", "boot", "grub", "startpage", "spotify", "firefox", "apps", "discord"):
         print(__doc__.strip())
         return 1
     if not build():
@@ -599,6 +846,8 @@ def main():
         return boot()
     if cmd == "grub":
         return grub()
+    if cmd == "spotify":
+        return spotify("--restore" in sys.argv[2:])
     if cmd == "startpage":
         return startpage("--restore" in sys.argv[2:])
     if cmd == "firefox":

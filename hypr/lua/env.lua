@@ -10,6 +10,10 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 -- Wrappers that start zathura, btop and fastfetch with this setup's colours
 -- come first on PATH, so the launcher and "open with" use them too.
 hl.env("PATH", MERC_ROOT .. "/apps/bin:" .. (os.getenv("PATH") or "/usr/local/bin:/usr/bin"))
+-- Neovim for everything that opens a text editor: yazi, git, sudoedit.
+-- Fedora sets nano by default.
+hl.env("EDITOR", "nvim")
+hl.env("VISUAL", "nvim")
 -- yazi (the file manager on Super+E) reads its theme from here.
 hl.env("YAZI_CONFIG_HOME", MERC_ROOT .. "/apps/yazi")
 

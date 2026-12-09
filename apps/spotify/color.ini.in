@@ -1,0 +1,24 @@
+; Rendered to color.ini by `bin/merc build`; installed by `bin/merc spotify`.
+; Spotify in the merc palette: ink panels, cream text and controls, taupe
+; for the secondary bits.
+[merc]
+text               = {{bright.hex}}
+subtext            = {{taupe.hex}}
+main               = {{bg.hex}}
+main-elevated      = {{bg_alt.hex}}
+highlight          = {{surface.hex}}
+highlight-elevated = {{surface.hex}}
+sidebar            = {{bg.hex}}
+player             = {{bg.hex}}
+card               = {{bg_alt.hex}}
+shadow             = {{bg.hex}}
+selected-row       = {{fg.hex}}
+button             = {{bright.hex}}
+button-active      = {{bright.hex}}
+button-secondary   = {{taupe.hex}}
+button-disabled    = {{subtle.hex}}
+tab-active         = {{surface.hex}}
+notification       = {{slate.hex}}
+notification-error = {{ansi.red.hex}}
+equalizer          = {{taupe.hex}}
+misc               = {{muted.hex}}

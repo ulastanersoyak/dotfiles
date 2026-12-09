@@ -16,6 +16,15 @@ count_copied    = { fg = "{{bg}}", bg = "{{ansi.green}}" }
 count_cut       = { fg = "{{bg}}", bg = "{{ansi.red}}" }
 border_symbol   = "│"
 border_style    = { fg = "{{subtle}}" }
+symlink_target  = { fg = "{{muted}}", italic = true }
+# code in the preview pane, coloured like neovim (merc.tmTheme)
+syntect_theme   = "{{root}}/apps/yazi/merc.tmTheme"
+
+[tabs]
+active    = { fg = "{{bg}}", bg = "{{bright}}", bold = true }
+inactive  = { fg = "{{fg}}", bg = "{{surface}}" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
 
 [mode]
 normal_main = { fg = "{{bg}}", bg = "{{bright}}", bold = true }
@@ -39,6 +48,7 @@ progress_normal = { fg = "{{ansi.blue}}", bg = "{{surface}}" }
 progress_error  = { fg = "{{ansi.red}}", bg = "{{surface}}" }
 
 [which]
+border          = { fg = "{{subtle}}" }
 mask            = { bg = "{{bg_alt}}" }
 cand            = { fg = "{{bright}}" }
 rest            = { fg = "{{muted}}" }
@@ -47,7 +57,32 @@ separator_style = { fg = "{{subtle}}" }
 
 [input]
 border   = { fg = "{{bright}}" }
+title    = { fg = "{{bright}}" }
+value    = { fg = "{{fg}}" }
 selected = { bg = "{{slate}}" }
+
+[cmp]
+border   = { fg = "{{subtle}}" }
+active   = { fg = "{{bright}}", bg = "{{slate}}" }
+inactive = { fg = "{{fg}}" }
+
+[spot]
+border   = { fg = "{{subtle}}" }
+title    = { fg = "{{bright}}" }
+tbl_col  = { fg = "{{taupe}}" }
+tbl_cell = { fg = "{{bright}}", bg = "{{slate}}" }
+
+[tasks]
+border  = { fg = "{{subtle}}" }
+title   = { fg = "{{bright}}" }
+hovered = { fg = "{{bright}}", bg = "{{slate}}" }
+
+[help]
+border  = { fg = "{{subtle}}" }
+chord   = { fg = "{{taupe}}" }
+action  = { fg = "{{fg}}" }
+desc    = { fg = "{{muted}}" }
+hovered = { fg = "{{bright}}", bg = "{{slate}}" }
 
 [pick]
 border   = { fg = "{{bright}}" }
@@ -55,7 +90,10 @@ active   = { fg = "{{bright}}", bold = true }
 inactive = { fg = "{{fg}}" }
 
 [confirm]
-border = { fg = "{{bright}}" }
+border  = { fg = "{{bright}}" }
+title   = { fg = "{{bright}}" }
+btn_yes = { fg = "{{bg}}", bg = "{{bright}}" }
+btn_no  = { fg = "{{fg}}" }
 
 [notify]
 title_info  = { fg = "{{ansi.green}}" }

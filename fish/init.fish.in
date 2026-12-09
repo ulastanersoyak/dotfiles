@@ -106,6 +106,9 @@ end
 fish_add_path -g ~/.local/bin ~/.cargo/bin
 set -g fish_greeting ""
 set -q BROWSER; or set -gx BROWSER firefox
+# neovim as the editor (yazi, git, sudoedit); fedora sets nano
+set -gx EDITOR nvim
+set -gx VISUAL nvim
 
 if type -q eza
     alias ls 'eza --icons --group-directories-first'

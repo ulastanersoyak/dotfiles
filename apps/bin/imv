@@ -1,0 +1,5 @@
+#!/bin/sh
+# imv (images) with this setup's colours: it reads the config named by
+# $imv_config before its usual one, so ~/.config/imv is left alone.
+MERC_APPS="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+imv_config="$MERC_APPS/imv/config" exec /usr/bin/imv "$@"

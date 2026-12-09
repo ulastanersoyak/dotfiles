@@ -23,3 +23,7 @@ boot/grub/*.pf2
 firefox/start/index.html
 firefox/start/merc.cfg
 firefox/chrome/userChrome.css
+apps/yazi/merc.tmTheme
+apps/imv/config
+apps/mpv/mpv.conf
+apps/spotify/color.ini
