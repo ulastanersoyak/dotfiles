@@ -122,6 +122,10 @@ if type -q bat
     alias cat 'bat --paging=never'
     set -gx BAT_THEME ansi
 end
+if type -q w3m
+    # an html file rendered in the terminal (links work: tab, enter, B back, q quit)
+    alias hv w3m
+end
 
 abbr -a gs 'git status'
 abbr -a ga 'git add'

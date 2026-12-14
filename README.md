@@ -97,6 +97,10 @@ config itself.
 | space f | format |
 | space s f / space s g | find files / grep |
 | - | file manager (oil) |
+| space g d / g s / g m | git diff side by side: all changes / staged / this branch (space g q closes) |
+| space g h / g l | history of this file / of the repo |
+| space h d / ]h [h | this file against git / next and previous change |
+| space h v / space h w | html file rendered beside it (redraws on save) / browsed in w3m |
 
 cmake projects get `build/compile_commands.json` on the first build, which
 is what clangd reads; `:CompileDb` records one for plain makefile projects.

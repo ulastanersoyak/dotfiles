@@ -56,6 +56,7 @@ desktop=(
     NetworkManager-wifi bluez upower polkit-kde
     btop fastfetch zathura zathura-pdf-mupdf firefox imv mpv
     eza zoxide bat ripgrep fd-find
+    w3m                              # html in the terminal: `hv file.html`, <leader>hv in neovim
     jetbrains-mono-fonts fontconfig
     git curl unzip tar xz python3 flatpak
     plasma-workspace breeze-gtk      # `merc apps`: colours for qt/kde and gtk programs

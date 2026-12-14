@@ -18,6 +18,27 @@ Singleton {
     property string power: ""
     readonly property bool awake: power === "active"
     readonly property bool present: power !== ""
+    // Short names of the cards for the bar, from lspci once: "intel" for the
+    // built-in one, the model for NVIDIA ("rtx 5070").
+    property var names: ({ intel: "intel", nvidia: "nvidia" })
+    Process {
+        running: true
+        command: ["lspci", "-mm"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var n = { intel: "intel", nvidia: "nvidia" };
+                var lines = text.split("\n");
+                for (var i = 0; i < lines.length; i++) {
+                    var l = lines[i];
+                    if (!/"(VGA compatible controller|3D controller)"/.test(l) || !/NVIDIA/.test(l)) continue;
+                    var m = l.match(/(RTX|GTX|MX)\s*([A-Z]*\s*\d+\w*)/i);
+                    if (m) n.nvidia = (m[1] + " " + m[2]).toLowerCase().replace(/\s+/g, " ");
+                }
+                root.names = n;
+            }
+        }
+    }
+
     // Mode for the next login.
     property string next: "intel"
 

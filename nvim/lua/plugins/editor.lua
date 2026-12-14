@@ -52,6 +52,11 @@ return {
     "lewis6991/gitsigns.nvim",
     event = { "BufReadPre", "BufNewFile" },
     opts = {
+      -- a bar beside each changed line (green added, yellow changed, red
+      -- where lines were removed), and its line number in the same colour
+      numhl = true,
+      -- files git doesn't know yet get a dotted bar on every line
+      attach_to_untracked = true,
       on_attach = function(buf)
         local gs = require("gitsigns")
         local function bmap(mode, lhs, rhs, desc)
@@ -63,7 +68,28 @@ return {
         bmap("n", "<leader>hs", gs.stage_hunk, "Stage hunk")
         bmap("n", "<leader>hr", gs.reset_hunk, "Reset hunk")
         bmap("n", "<leader>hb", function() gs.blame_line({ full = true }) end, "Blame line")
+        bmap("n", "<leader>hd", gs.diffthis, "Diff this file against the index")
+        bmap("n", "<leader>hi", gs.preview_hunk_inline, "Show hunk inline")
       end,
+    },
+  },
+
+  -- Git diffs side by side: every changed file, a file's history, a branch
+  {
+    "sindrets/diffview.nvim",
+    cmd = { "DiffviewOpen", "DiffviewFileHistory", "DiffviewClose" },
+    opts = {
+      enhanced_diff_hl = true,
+      use_icons = false,
+      file_panel = { win_config = { width = 32 } },
+    },
+    keys = {
+      { "<leader>gd", "<cmd>DiffviewOpen<CR>", desc = "Diff: all changes" },
+      { "<leader>gs", "<cmd>DiffviewOpen --staged<CR>", desc = "Diff: staged changes" },
+      { "<leader>gm", "<cmd>DiffviewOpen origin/HEAD...HEAD<CR>", desc = "Diff: this branch against the default branch" },
+      { "<leader>gh", "<cmd>DiffviewFileHistory %<CR>", desc = "History of this file" },
+      { "<leader>gl", "<cmd>DiffviewFileHistory<CR>", desc = "History of the repo" },
+      { "<leader>gq", "<cmd>DiffviewClose<CR>", desc = "Close the diff" },
     },
   },
 
@@ -81,7 +107,8 @@ return {
       delay = 300,
       spec = {
         { "<leader>s", group = "Search" },
-        { "<leader>h", group = "Git hunk" },
+        { "<leader>h", group = "Git hunk / html" },
+        { "<leader>g", group = "Git diff" },
         { "<leader>t", group = "Toggle" },
         { "<leader>c", group = "Code" },
         { "<leader>b", group = "Buffer" },

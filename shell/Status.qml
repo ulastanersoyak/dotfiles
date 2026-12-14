@@ -80,13 +80,16 @@ Row {
     }
 
     // ------------------------------------------------------------------ GPU
-    // The load of the card doing the work: NVIDIA while it is awake,
-    // otherwise Intel. Red when NVIDIA is awake on battery.
+    // Which card is doing the work and how busy it is: NVIDIA while it is
+    // awake, otherwise Intel. Red when NVIDIA is awake on battery.
     Stat {
         name: "gpu"
         panel: "gpu"
         visible: (Gpu.present || Sys.gpu >= 0) && root.level < 2
-        value: Sys.gpu >= 0 ? Sys.gpu + "%" : Gpu.awake ? "nvidia" : "intel"
+        value: {
+            var card = Gpu.names[Gpu.awake ? "nvidia" : "intel"];
+            return Sys.gpu >= 0 ? card + " " + Sys.gpu + "%" : card;
+        }
         valueColor: Gpu.awake && UPower.onBattery ? Theme.red : Theme.fg
     }
 

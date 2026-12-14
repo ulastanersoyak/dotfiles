@@ -8,6 +8,7 @@ require("options")
 require("keymaps")
 require("autocmds")
 require("start").setup()
+require("htmlview").setup()
 
 -- Bootstrap lazy.nvim (plugin manager)
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
